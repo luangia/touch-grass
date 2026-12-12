@@ -734,3 +734,18 @@ Ruff, mypy and Prettier are clean. Checked in the browser against the real loade
 **Fixed during the review:**
 - Lesson §16.4 said the inventory was compared inside the buffer; the code clips to the city boundary. The doc now says so.
 - `_inventory` no longer reprojects the same frames repeatedly. The output is identical: only the timestamp and code hash changed when rerun.
+
+### 2026-12-12: Stage 12 pushed
+
+- **CI and Pages passed** on `ce9d55e`, so the last criterion ("tests and CI green") now passes.
+- **The live site is still on Stage 11.** The push came before Neon was migrated: `/health` reports schema 9 (expected 9), so Render is still serving the previous API, and the new Pages build hides the comparison because the endpoint returns 404.
+- **To finish:** migrate and load Neon, then redeploy the API on Render.
+
+### 2026-12-12: Stage 12 live
+
+- **Deployed:** after Neon was migrated and loaded, the user redeployed the API on Render.
+- **Checked:**
+  - `/health` reports schema 10 (expected 10);
+  - `/benchmarks/parkserve` returns 85.0% vs 89.5% with `current: true`;
+  - a z12 block tile over the city includes `parkserve_agreement`.
+- **Field check 7 extended (lesson §16.5):** ParkServe's "Unknown Park" near Sumner is an ODOT grass strip by I-205. In Street View from 9221 NE Skidmore St (user's check), it has low concrete blocks along it and a "No Trespassing" sign.

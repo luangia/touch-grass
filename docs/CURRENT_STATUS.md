@@ -6,11 +6,11 @@ _Last updated: 2026-12-11_
 
 | Item | Status |
 |---|---|
-| Phase | **Stages 1–11 complete; Stage 12 (ParkServe comparison) reviewed: every acceptance criterion passes locally, and CI runs once it's pushed.** Live at https://luangia.github.io/touch-grass/ (without Stage 12 until it's deployed) |
+| Phase | **All 12 stages complete.** Live at https://luangia.github.io/touch-grass/, with the ParkServe comparison since 2026-12-12 |
 | Completed stages | 1 Foundations · 2 Boundaries & population · 3 Parks · 4 PostGIS · 5 Walk network · 6 Walking accessibility · 7 Neighborhood metrics · 8 API · 9 Interactive map (2026-11-23) · 10 Comparison, rankings, methodology (2026-11-24) · 11 Hardening, deployment, portfolio (2026-11-25) |
 | Current stage | 12: Comparison with ParkServe. [Lesson](learning/stage-12-parkserve-comparison.md) (results §16); decisions D-027 |
 | Code | `pipeline/`: … + `analyze`, `metrics`, `reference`, `db create-reader`, `benchmark parkserve`; 274 tests. `api/`: FastAPI, 11 endpoints, Dockerfile; 45 tests. `web/`: map (3 views), Rankings, Compare, About, light/dark; 73 tests. `e2e/`: 9 Playwright smoke tests. Deployed (Pages, Render, Neon) at Stage 11 |
-| Database | local schema at migration 0010 (Neon still at 0009); portland-or loaded with the ParkServe comparison (latest run `7c1fc6efaf00effa`; the loaded metrics record still shows Stage 10's uncommitted code, while the metrics files on disk are from the clean commit `698066d`). A fresh-clone rehearsal reproduced every figure (lesson §14) |
+| Database | schema at migration 0010, local and Neon; portland-or loaded with the ParkServe comparison (latest run `7c1fc6efaf00effa`; the loaded metrics record still shows Stage 10's uncommitted code, while the metrics files on disk are from the clean commit `698066d`). A fresh-clone rehearsal reproduced every figure (lesson §14) |
 | Git | `main` at `5af59be` (ParkServe consent + Stage 12 prep). Stage 12 implementation uncommitted |
 
 ## Currently being worked on
@@ -39,8 +39,8 @@ uv run pytest                            # -m data / -m db to select; db tests u
 
 ## Next steps
 
-1. Stage 12 reviewed (2026-12-11): 6 of 7 criteria passed; "CI green" isn't verified until the commit is pushed. Next: approve, commit and push, then confirm CI.
-2. Deploy it: `db migrate` + `load` on Neon from this laptop, then push (the API expects schema 10). Steps in [DEPLOYMENT.md](DEPLOYMENT.md).
+1. Stage 12 approved and committed (`ce9d55e`), pushed; CI and Pages green (2026-12-12). All 7 criteria pass.
+2. Live since 2026-12-12: Neon migrated to schema 10 and loaded, the API redeployed on Render. Checked: `/health` reports schema 10, the comparison endpoint answers, and block tiles carry `parkserve_agreement`.
 3. Decide whether to tighten the park rules for small unnamed or business-operated `leisure=park` polygons (found in §16.5; changes the headline figure, so it needs its own decision).
 4. Send TPL the results note.
 

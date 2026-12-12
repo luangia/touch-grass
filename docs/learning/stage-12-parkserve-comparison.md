@@ -353,12 +353,13 @@ For each neighborhood: which park each method relies on for the disagreeing resi
 | 4 | Northwest Heights | 100% / 75% | 1,482 only TouchGrass | 1,316 rely on Forest Heights Open Space (75.6 ha natural area, OSM). ParkServe has smaller "Forest Heights Park" and "Forest Heights Trails" polygons there | Inventory (natural areas we include) |
 | 5 | Hazelwood | 65% / 88% | 6,320 only ParkServe | Glendoveer Golf Course (3,237) and the I-205 Multi Use Path (2,310). We exclude golf courses and linear trails (D-018); our median walk for these blocks is 992 m | Inventory (ParkServe's) |
 | 6 | Montavilla | 78% / 98% | 3,291 only ParkServe | I-205 Multi Use Path (1,747), Montavilla Park (876: the same park in both, reached sooner under the 200 ft rule), Vestal Community Garden (795) | Inventory + access rule |
-| 7 | Sumner | 14% / 82% | 1,424 only ParkServe | ParkServe's "Unknown Park" (828), Helensview Community Garden (579), I-205 Multi Use Path (405). Our nearest parks are Sacajawea Park and Maywood Commons, at a median 1.2 km | Inventory (ParkServe's) |
+| 7 | Sumner | 14% / 82% | 1,424 only ParkServe | ParkServe's "Unknown Park" (828), Helensview Community Garden (579), I-205 Multi Use Path (405). Our nearest parks are Sacajawea Park and Maywood Commons, at a median 1.2 km. **"Unknown Park"** (`4146730-0001`, 0.32 ha, filed under Maywood Park's place code, not Portland's) is OSM way 142536652, `landuse=grass` operated by ODOT beside I-205 at NE Maywood Pl / Skidmore St. Our rules excluded it as land cover. Street View at 9221 NE Skidmore St, directly across the street from the strip (checked by the user, 2026-12-12): low concrete blocks along it and a "No Trespassing" sign, so not open to the public | Inventory (**ParkServe's error, likely**) |
 
 **Findings about our own data (§14's last risk).**
 - Checks 1–3 point to small, untagged or privately operated `leisure=park` polygons that pass our rules and give whole blocks "access".
 - Way 39193313 (operated by Fred Meyer) is very likely not a public park.
 - A possible rule change: require a name, or exclude `operator` values that are businesses, for parks under about 1 ha. That would go through a new decision (it changes the headline figure), not into this stage.
+- **On ParkServe's side:** "Unknown Park" near Sumner is fenced-off highway land (check 7). Its half-mile service area alone puts 828 Sumner residents "within", so both datasets have small non-public spaces counted as parks.
 - Irvington's 0.7 ha green beside a school may be a real, public school park. ParkServe doesn't list it, so it needs a look on the ground.
 
 ### 16.6 What changed in the code
