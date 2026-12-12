@@ -44,6 +44,7 @@ City parks are good for health, but "how many parks a city has" says little abou
 | 9 | Interactive map frontend | Medium–High | Medium | 1.5 days |
 | 10 | Comparison, underserved view, methodology & polish ✅ complete (2026-11-24) | Medium | Low–Med | 1 day |
 | 11 | Testing hardening, deployment & portfolio ✅ complete (2026-11-25) | Medium | Medium | 0.5–1 day |
+| 12 | Comparison with ParkServe (added 2026-12-11, after TPL's consent) | Medium | Medium–High | 1.5–2 days |
 
 Total ≈ 10–12 working days — at the top of the 1–2 week target. Stages 1–7 (the analysis) are the priority; a CLI + notebook demo after Stage 7 is already a meaningful result.
 
@@ -293,6 +294,22 @@ Each stage: objective, functional requirements, concepts, dependencies, tasks, d
 **Concepts:** CI pipelines; environment configuration; deploying stateful vs static apps; cost trade-offs.
 
 **Acceptance criteria:** a fresh clone can reproduce results by following README; CI green; (if deployed) public URL works.
+
+---
+
+### Stage 12 — Comparison with ParkServe (added 2026-12-11)
+
+> **Prepared 2026-12-11, awaiting approval.** [Lesson](learning/stage-12-parkserve-comparison.md); decisions to approve in its §12 (become D-027). Consent: D-016 amendment 1.
+
+**Objective.** Compare TouchGrass (85.0% within a 10-minute walk) with TPL's ParkServe (89.5%, 2026 ParkScore), and explain the gap.
+
+**Functional requirements:** a checksummed manual ParkServe source; a decomposition E0→E5 (park inventory, access-point rule, distance, network and service areas, population) that sums exactly to the gap, in forward and reverse order; block and neighborhood agreement with Cohen's κ; park-inventory precision and recall; an About-page comparison with attribution; optionally a block agreement map view.
+
+**Concepts:** service-area polygons vs per-origin distances; access-point rules; population surfaces (block counts, block points, areal weighting); decomposing a difference between models (telescoping, order dependence, Shapley); agreement statistics; reading a national geodatabase with a bbox filter; licence scope as engineering rules.
+
+**Dependencies:** Stages 2–10; your manual download of ParkServe.
+
+**Acceptance criteria:** ParkServe's Portland figure reproduced from its own layers (or the difference explained); the decomposition sums to the gap; at least 5 disagreements field-checked; inventory compared; About shows the comparison with TPL attribution; no ParkServe file or geometry committed or served; tests and CI green.
 
 ## 6. Cross-cutting testing strategy
 

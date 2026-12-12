@@ -677,3 +677,10 @@ The project owner accepted D-016 (cite TPL's published Portland figures; don't i
 - **Screen readers:** the description sits outside the announced status, so they don't read it again with each update.
 
 **Checked:** 62 web tests (the slow-load test now checks the heading and description) and 9 e2e tests pass. At 375×812 the grass sits at 291–431 px, with no sideways scrolling.
+
+## 2026-12-11 — ParkServe consent received (D-016 amendment 1)
+
+TPL replied to the 2026-11-23 request: they're "happy for you to use the ParkServe data for this project". Park access points aren't available because TPL doesn't currently save them. They'd like to see the results.
+
+- **Recorded:** D-016 amendment 1, ARCHITECTURE §9 and CURRENT_STATUS. Use stays within the requested scope: Portland only, comparison statistics and maps with attribution, no redistribution.
+- **Not done:** nothing has been downloaded from ParkServe yet. The comparison will be a new stage, once it is approved.

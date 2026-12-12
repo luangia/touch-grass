@@ -241,7 +241,19 @@ Context and evidence: `docs/learning/stage-02-boundaries-population.md` §4 and 
 
 ## D-016 — Trust for Public Land ParkServe: do not ingest; cite published figures only
 
-**Status:** Accepted (2026-11-23): Option 1, with Option 2 in progress. The project owner emailed TPL a consent request on 2026-11-23 (Portland only; comparison statistics and maps with attribution; no redistribution). **Awaiting a response.** If consent arrives, record its exact conditions here and in ARCHITECTURE §9 before using any ParkServe data. Until then, Option 1 applies.
+**Status:** Accepted (2026-11-23): Option 1, with Option 2 in progress. The project owner emailed TPL a consent request on 2026-11-23 (Portland only; comparison statistics and maps with attribution; no redistribution). **Consent received (recorded 2026-12-11), see amendment 1 below.**
+
+**Amendment 1 (2026-12-11): written consent from TPL.** TPL replied to the 2026-11-23 request by email (kept by the project owner, not in the repo). The parts that matter:
+- **Granted:** they are "happy for you to use the ParkServe data for this project". No extra conditions are attached.
+- **Not available:** "park access points aren't available right now, as we don't currently save them, but we plan to in future iterations." So the comparison can use ParkServe's parks and service areas, but not compare its park entrances with ours.
+- **Asked:** they'd like to see the comparison results when they're ready.
+
+**How we use it.** The reply answers a specific request, so we stay within what was asked:
+- Portland only.
+- Comparison statistics and maps, with attribution to The Trust for Public Land, ParkServe.
+- No redistribution: ParkServe files stay in the git-ignored `data/`. They are never committed, never offered for download, and never served raw through the API.
+
+Anything beyond that, such as other cities or a public download, needs a new request. Option 1's citation of published figures still applies alongside. The comparison itself is a new stage, prepared and approved the usual way. Until it is approved, nothing from ParkServe is downloaded.
 
 **Context.** The planning docs listed ParkServe's 10-minute-walk service areas as an external benchmark to download and compare against (ARCHITECTURE §9). The ParkServe Terms of Use (May 2023; verified 2026-11-22) reserve all rights:
 - One copy may be downloaded for **personal, non-commercial use**.

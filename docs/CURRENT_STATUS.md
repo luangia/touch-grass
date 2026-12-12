@@ -1,6 +1,6 @@
 # Current Status — TouchGrass
 
-_Last updated: 2026-11-24_
+_Last updated: 2026-12-11_
 
 ## Where we are
 
@@ -16,7 +16,7 @@ _Last updated: 2026-11-24_
 ## Currently being worked on
 
 - Deployed and verified: CI green, 8/8 smoke tests pass against the live site. Next: `/learn:portfolio` for the write-up.
-- ParkServe consent request (D-016): awaiting TPL's reply. Not blocking.
+- ParkServe: TPL gave written consent (D-016 amendment 1, 2026-12-11). **Stage 12 (comparison with ParkServe) prepared**, awaiting approval of its decisions (lesson §12). Nothing downloaded.
 
 ## Accepted decisions (summary)
 
@@ -44,7 +44,7 @@ uv run pytest                            # -m data / -m db to select; db tests u
 ## Blockers / risks being watched
 
 - City of Portland and Metro RLIS licences verified (2026-11-22).
-- ParkServe terms verified and **restrictive** (personal, non-commercial use only; no modification or public display without consent). D-016 accepted: don't ingest; cite TPL's published figures. A consent request was emailed to TPL on 2026-11-23, **awaiting a response**. Don't use ParkServe data unless written consent arrives.
+- ParkServe terms verified and **restrictive** (personal, non-commercial use only; no modification or public display without consent). D-016 accepted: don't ingest; cite TPL's published figures. A consent request was emailed to TPL on 2026-11-23. **Consent received** (D-016 amendment 1, 2026-12-11), within the requested scope: Portland only, comparison statistics and maps with attribution, no redistribution. TPL has no park access points to share.
 - The Census Data API now requires a key; Stage 2 plans to use key-free bulk files instead.
 - Schedule is at the top of the 1–2 week range; deferral order is in PROJECT_PLAN §3.
 
