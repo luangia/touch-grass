@@ -4,9 +4,10 @@
  * can't drift from what the map shows (D-024 amendment 2). Only the credits are fixed text.
  */
 
-import type { AreaMetrics, Methodology, RegionDetail } from "../api/client";
+import type { AreaMetrics, Methodology, ParkServeComparison, RegionDetail } from "../api/client";
 import { int, pct } from "../format";
 import { ResidentComparisonBlock } from "./context";
+import { ParkServeSection } from "./ParkServeSection";
 
 export const AUTHOR = { name: "Luan Pham", url: "https://luangia.github.io" };
 
@@ -14,6 +15,9 @@ type Props = {
   region: RegionDetail;
   methodology: Methodology | null;
   city: AreaMetrics | null;
+  parkserve?: ParkServeComparison | null;
+  /** Area type for the comparison's table of largest differences. */
+  areaType?: string | null;
   onOpenMap: () => void;
 };
 
@@ -25,7 +29,7 @@ function rankingFloor(m: Methodology | null): number | null {
 const list = (xs: string[]) =>
   xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
 
-export function AboutPage({ region, methodology, city, onOpenMap }: Props) {
+export function AboutPage({ region, methodology, city, parkserve, areaType, onOpenMap }: Props) {
   const u = region.underserved_minutes;
   const minutes = region.thresholds.map((t) => `${t.minutes}`);
   const atU = city?.thresholds.find((t) => t.threshold_min === u);
@@ -138,6 +142,16 @@ export function AboutPage({ region, methodology, city, onOpenMap }: Props) {
             <h2>Who lives farther from parks</h2>
             <ResidentComparisonBlock comparison={methodology.resident_comparison} />
           </>
+        ) : null}
+
+        {parkserve ? (
+          <ParkServeSection
+            comparison={parkserve}
+            regionName={region.name}
+            minutes={u}
+            areaType={areaType ?? region.area_types[0]?.area_type ?? ""}
+            minResidents={floor ?? 0}
+          />
         ) : null}
 
         {methodology?.caveats.length ? (

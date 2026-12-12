@@ -184,6 +184,88 @@ class Methodology(_Model):
     )
 
 
+class PublishedFigure(_Model):
+    share: float
+    source: str
+    url: str
+
+
+class BenchmarkStep(_Model):
+    id: str
+    label: str
+    share: float = Field(ge=0, le=1)
+    delta: float | None = None
+
+
+class KnobRange(_Model):
+    min: float
+    max: float
+
+
+class Decomposition(_Model):
+    start: float
+    end: float
+    total: float
+    shapley: dict[str, float] = Field(description="Average step over every order of the knobs")
+    spread: dict[str, KnobRange] = Field(description="Smallest and largest step over the orders")
+
+
+class AgreementCells(_Model):
+    both: float
+    ours_only: float
+    theirs_only: float
+    neither: float
+
+
+class Agreement(_Model):
+    population: AgreementCells
+    agreement: float = Field(description="Share of residents both methods classify alike")
+    kappa: float = Field(description="Cohen's kappa: agreement beyond chance")
+
+
+class AreaAgreement(_Model):
+    area_id: str
+    area_type: str
+    name: str
+    population: int
+    touchgrass: float
+    parkserve: float
+    touchgrass_only: int
+    parkserve_only: int
+
+
+class ParkDifference(_Model):
+    direction: Literal["parkserve_only", "touchgrass_only"]
+    area_ha: float
+    name: str | None
+
+
+class Inventory(_Model):
+    precision: float = Field(description="Share of our park area that ParkServe also maps")
+    recall: float = Field(description="Share of ParkServe's park area that we also map")
+    largest_differences: list[ParkDifference]
+
+
+class ParkServeComparison(_Model):
+    """Derived statistics only: no ParkServe geometry is ever served (D-016 amendment 1)."""
+
+    region_id: str
+    run_id: str = Field(description="The TouchGrass analysis run it was computed against")
+    current: bool = Field(description="Whether that run is the latest one")
+    generated_at: str
+    attribution: str
+    citation: str
+    license: str
+    published: PublishedFigure
+    touchgrass_share: float
+    parkserve_share: float
+    staircase: list[BenchmarkStep]
+    decomposition: Decomposition
+    agreement: Agreement
+    areas: list[AreaAgreement]
+    inventory: Inventory
+
+
 class Health(_Model):
     status: Literal["ok", "unavailable"]
     database: str

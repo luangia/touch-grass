@@ -2,8 +2,8 @@
 
 Shared by the API tests (``conftest.py``) and the browser smoke test (``e2e/serve.py``):
 the synthetic region (3 blocks, 2 parks, 2 neighborhoods, 2 districts) goes through
-process → network → analyze → metrics → load into ``<POSTGRES_DB>_<suffix>``. Your loaded
-data is never touched.
+process → network → analyze → benchmark → metrics → load into
+``<POSTGRES_DB>_<suffix>``. Your loaded data is never touched.
 
 The pipeline is a dev-only dependency. Its test helpers are imported from
 ``pipeline/tests`` (a package named ``tests``; this directory has no ``__init__.py``, so
@@ -37,14 +37,13 @@ class DatabaseUnreachableError(RuntimeError):
 
 def seed(suffix: str, workdir: Path) -> Seeded:
     """Create (or recreate) ``<POSTGRES_DB>_<suffix>`` and load the synthetic region."""
-    from tests.test_metrics import with_metrics  # pipeline/tests
-    from tests.test_network import build_network_region
+    from tests.test_benchmark import benchmarked_region  # pipeline/tests
+    from tests.test_metrics import with_metrics
     from touchgrass.db import load as dbload
     from touchgrass.db.connection import DatabaseUnavailableError, connect, load_settings
     from touchgrass.db.migrate import migrate
-    from touchgrass.pipeline.analyze import run_analysis
+    from touchgrass.pipeline.benchmark import run_benchmark
     from touchgrass.pipeline.metrics import run_metrics
-    from touchgrass.pipeline.network import run_network
 
     try:
         main = load_settings()
@@ -57,9 +56,9 @@ def seed(suffix: str, workdir: Path) -> Seeded:
         admin.execute(f'DROP DATABASE IF EXISTS "{test.dbname}" WITH (FORCE)')
         admin.execute(f'CREATE DATABASE "{test.dbname}"')
 
-    cfg, paths = build_network_region(workdir)
-    run_network(cfg, paths)
-    analysis = run_analysis(cfg, paths, repo=workdir)
+    # Analysed, with a synthetic ParkServe-shaped file (no real ParkServe data in tests).
+    cfg, paths, analysis = benchmarked_region(workdir)
+    run_benchmark(cfg, paths, workdir)
     cfg = with_metrics(cfg)
     run_metrics(cfg, paths, repo=workdir)
     with connect(test, autocommit=True) as conn:

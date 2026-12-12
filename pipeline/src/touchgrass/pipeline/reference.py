@@ -43,11 +43,18 @@ def _r(x: float, digits: int = 4) -> float:
     return round(float(x), digits)
 
 
+# Inputs of optional benchmarks (Stage 12), not of the headline figures: a fresh clone
+# without the manual ParkServe download must still reproduce the reference.
+BENCHMARK_SOURCES = {"parkserve"}
+
+
 def source_checksums(paths: RegionPaths) -> dict[str, dict[str, Any]]:
     """``{source_id: {file, sha256, kind}}`` from every manifest under the region's raw folder."""
     out: dict[str, dict[str, Any]] = {}
     for mpath in sorted(paths.raw.rglob("*.manifest.json")):
         m = json.loads(mpath.read_text("utf-8"))
+        if m["source_id"] in BENCHMARK_SOURCES:
+            continue
         out[m["source_id"]] = {
             "file": m["stored_file"],
             "sha256": m["stored_sha256"],

@@ -1,10 +1,10 @@
 /** The selected area's numbers, the clicked block, and where the data comes from. */
 
-import type { AreaMetrics, Methodology, RegionDetail } from "../api/client";
+import type { AreaMetrics, Methodology, ParkServeComparison, RegionDetail } from "../api/client";
 import type { AreaProperties } from "../api/geojson";
 import { displayName, int, meters, minutes, pct, typeLabel } from "../format";
 import type { BlockProperties } from "../map/MapView";
-import { type BlockClass, blockClassOf } from "../map/style";
+import { AGREEMENT_COLORS, type Agreement, type BlockClass, blockClassOf } from "../map/style";
 import { MAX_COMPARE, type Mode } from "../state/url";
 import { WalkVsStraightBars } from "./charts";
 import { ContextList, indicatorLabels } from "./context";
@@ -28,6 +28,8 @@ type Props = {
   methodology: Methodology | null;
   /** City-wide figures for the start panel (null until loaded). */
   city: AreaMetrics | null;
+  /** The ParkServe comparison (Stage 12), if the region has one. */
+  parkserve?: ParkServeComparison | null;
   compare: string[];
   onToggleCompare: (areaId: string) => void;
   onSelectArea: (areaId: string) => void;
@@ -139,6 +141,20 @@ function CompareButton(props: Props & { areaId: string }) {
 }
 
 /** "1.6× longer than a straight line (745 m)", or nothing when there's no usable ratio. */
+/** What a block's ParkServe agreement means, in a sentence (Stage 12). */
+export function agreementText(a: Agreement, minutes: number): string {
+  switch (a) {
+    case "both":
+      return `Both methods count this block as near a park: within our ${minutes}-minute walk and inside ParkServe's half mile.`;
+    case "neither":
+      return `Neither method counts this block as near a park.`;
+    case "touchgrass_only":
+      return `Only TouchGrass counts this block: we reach a park within ${minutes} minutes, but it is outside ParkServe's half-mile service areas. Usually the park is one ParkServe doesn't include.`;
+    case "parkserve_only":
+      return `Only ParkServe counts this block: it is inside a half-mile service area, but our walk is longer than ${minutes} minutes. Usually ParkServe includes a park we leave out, or counts a street near a park as a way in.`;
+  }
+}
+
 export function detourText(walk: number, straight: number | undefined): string | null {
   if (straight === undefined || straight <= 0) return null;
   const ratio = walk / straight;
@@ -209,6 +225,16 @@ function BlockSection(props: Props & { block: BlockProperties }) {
           ? `${parkCount} park${parkCount === 1 ? "" : "s"} within a ${u}-minute walk (${(block.reachable_park_ha ?? 0).toFixed(1)} ha)`
           : `no park within a ${u}-minute walk`}
       </p>
+      {props.mode === "parkserve" && block.parkserve_agreement ? (
+        <p>
+          <span
+            className="swatch"
+            style={{ background: AGREEMENT_COLORS[block.parkserve_agreement] }}
+            aria-hidden="true"
+          />{" "}
+          {agreementText(block.parkserve_agreement, u)}
+        </p>
+      ) : null}
       <p className="note">
         Walks start from one point inside the block (Census block {block.geoid20}).
       </p>
@@ -225,7 +251,7 @@ export function SidePanel(props: Props) {
       {selection.loading ? <p className="muted">Loading…</p> : null}
       {selection.error ? <p className="error">{selection.error}</p> : null}
       {/* Lead with what the current view is about. */}
-      {mode === "blocks" ? (
+      {mode !== "residents" ? (
         <>
           {block}
           {area}
@@ -260,8 +286,17 @@ export function SidePanel(props: Props) {
           <p>
             {mode === "residents"
               ? `Colors show the share of residents who live within the selected walk of ${PARKS}. Search by name or click an area.`
-              : `Colors show each census block's walk to the nearest park or natural area. Click a block to see its walk.`}
+              : mode === "blocks"
+                ? `Colors show each census block's walk to the nearest park or natural area. Click a block to see its walk.`
+                : `Colors show where TouchGrass and the Trust for Public Land's ParkServe® agree that a block is near a park, and where only one of them says so. Click a block to see why.`}
           </p>
+          {mode === "parkserve" && props.parkserve ? (
+            <p className="muted">
+              {pct(props.parkserve.touchgrass_share)} of residents by TouchGrass against{" "}
+              {pct(props.parkserve.parkserve_share)} by ParkServe; the two agree on{" "}
+              {pct(props.parkserve.agreement.agreement)} of residents.
+            </p>
+          ) : null}
           {hovered && mode === "residents" ? (
             <p className="muted">
               {displayName(hovered.name, hovered.area_type)}: {pct(hovered.pct_within)} of residents

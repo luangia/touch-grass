@@ -1,8 +1,11 @@
 /** View state ⇄ URL query string (D-024 Q8): links reproduce a view; back/forward work. */
 
-/** What the map colors: residents near a park (by area), or the walk from each block. */
-export type Mode = "residents" | "blocks";
-export const MODES: Mode[] = ["residents", "blocks"];
+/**
+ * What the map colors: residents near a park (by area), the walk from each block, or (where a
+ * comparison exists) whether each block's answer agrees with ParkServe's (Stage 12).
+ */
+export type Mode = "residents" | "blocks" | "parkserve";
+export const MODES: Mode[] = ["residents", "blocks", "parkserve"];
 
 export type ViewState = {
   mode: Mode | null;

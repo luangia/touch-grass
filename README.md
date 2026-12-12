@@ -20,6 +20,8 @@
 | Most residents farther than 10 minutes | Powellhurst-Gilbert, 11,867 people |
 | Who lives farther away (observed, not causal) | People of color: **+5.2 ± 1.3 points** more common farther away. Households with no vehicle: **−4.5 ± 1.2 points** (car-free households more often live within a walk) |
 
+**Compared with ParkServe.** The Trust for Public Land's 2026 ParkScore puts Portland at **89.5%** within a half-mile walk. Swapping its choices into TouchGrass one at a time explains the 4.5-point gap. Its 200 ft access rule (any street near a park counts) adds 3.8 points; its park list (golf courses, trail corridors, community gardens) adds 2.1; the half mile adds 0.4. Using its own service areas and population brings the total back to 89.5%. The two methods agree on 89% of residents block by block (κ 0.52). The lesson's [field checks](docs/learning/stage-12-parkserve-comparison.md#16-results-implemented-2026-12-11) also found a few small private "parks" in our OpenStreetMap data. Statistics in [`results/portland-or/parkserve_comparison.json`](results/portland-or/parkserve_comparison.json).
+
 The figures are pinned in [`results/portland-or/reference.json`](results/portland-or/reference.json) with the checksum of every input, so a rerun can show it reproduces them (below).
 
 ## Questions it answers
@@ -103,6 +105,8 @@ npm run dev                             # http://localhost:5173
 - **Figures differ and a source is named:** that source changed upstream. Four inputs are live map services from the City of Portland and Metro, which their owners can edit at any time; the OpenStreetMap extract and Census files are dated and can't change.
 - **Figures differ while every source matches:** a real reproducibility failure (exit code 1).
 
+**The ParkServe comparison (optional).** Download the ParkServe geodatabase from [tpl.org/park-data-downloads](https://www.tpl.org/park-data-downloads) and put the zip in `data/raw/portland-or/parkserve/`. Then run `uv run touchgrass benchmark parkserve portland-or` (about 80 s) before `load`. The file's SHA-256 is pinned in the region config; ParkServe data is used under TPL's written permission, and it is never committed or served.
+
 **Tests.** `uv run pytest` in `pipeline/` and `api/` (the database tests use throwaway databases; your data is never touched), `npm test` in `web/`, and the browser smoke tests with `npm test` in `e2e/` (run `npx playwright install chromium` once). CI runs all of them on every push.
 
 **Deployment.** Web on GitHub Pages, API in a container on Render, PostGIS on Neon, all on free tiers: see [DEPLOYMENT.md](docs/DEPLOYMENT.md).
@@ -124,7 +128,7 @@ Python 3.12 · GeoPandas · Shapely · PyProj · pyosmium · OSMnx · SciPy · P
 
 ## Data and licences
 
-© OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) · U.S. Census Bureau (TIGER/Line 2020, ACS 2020–2024; public domain) · City of Portland (neighborhoods, council districts; Data Distribution Policy) · Regional Land Information System data (city boundary, park inventory) are a product of Metro and made publicly available according to the license agreement found in [https://rlisdiscovery.oregonmetro.gov/pages/open-database-license](https://rlisdiscovery.oregonmetro.gov/pages/open-database-license) · Basemap © OpenFreeMap, © OpenMapTiles.
+© OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) · U.S. Census Bureau (TIGER/Line 2020, ACS 2020–2024; public domain) · City of Portland (neighborhoods, council districts; Data Distribution Policy) · Regional Land Information System data (city boundary, park inventory) are a product of Metro and made publicly available according to the license agreement found in [https://rlisdiscovery.oregonmetro.gov/pages/open-database-license](https://rlisdiscovery.oregonmetro.gov/pages/open-database-license) · Basemap © OpenFreeMap, © OpenMapTiles · Comparison: Trust for Public Land, ParkServe®, used with TPL's written permission (statistics only; no ParkServe data is redistributed).
 
 Raw data isn't redistributed here; `touchgrass fetch` downloads it from the publishers.
 

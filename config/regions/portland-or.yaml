@@ -184,3 +184,35 @@ metrics:
       numerator: [B03002_003] # non-Hispanic white alone
       denominator: B03002_001
       complement: true
+
+# External benchmark (Stage 12, D-027): Trust for Public Land ParkServe, used under TPL's
+# written consent (D-016 amendment 1): Portland only, comparison statistics and maps with
+# attribution, no redistribution. A manual download (TPL's page refuses scripts), pinned
+# by checksum; the file stays in data/ and no ParkServe geometry is committed or served.
+benchmarks:
+  parkserve:
+    file: ParkServe_gdb_05152026.zip # downloaded 2026-12-11, 1,022,184,221 bytes
+    sha256: 4b00353dea3a392a770c4e484f22db6b9c98d65f49c61f65abca163b898ace0b
+    download_url: https://www.tpl.org/park-data-downloads
+    place_geoid: "4159000" # Portland city, OR (Census place)
+    layers: # checked against the file 2026-12-11 (the docs name the service areas 10MW_ServiceAreas)
+      gdb: Geodatabase/ParkServeDownload_2026.gdb
+      parks: Parks
+      service_areas: AllServiceAreas
+      places: Places_Statistics
+      park_id_field: ParkID
+      park_name_field: Park_Name
+      park_access_field: Park_Access
+      park_access_open: 3
+      service_area_park_id_field: ParkID
+      place_id_field: ID
+      place_population_field: TOTAL_POP
+      place_served_field: SUM_TOTPOPSVCA
+    published:
+      share: 0.895
+      source: 2026 ParkScore® index
+      url: https://parkserve.tpl.org/downloads/pdfs/Portland_OR.pdf
+    attribution: Trust for Public Land, ParkServe®
+    citation: "Trust for Public Land. (2026). ParkServe [Database]. Land and People Lab. tpl.org/parkserve"
+    license:
+      name: Written consent from the Trust for Public Land (D-016 amendment 1)

@@ -12,6 +12,7 @@ import {
   ApiError,
   type AreaMetrics,
   type Methodology,
+  type ParkServeComparison,
   type RegionDetail,
   type RegionSummary,
   withWakeRetry,
@@ -32,12 +33,20 @@ import {
   type MapClick,
   MapView,
 } from "./map/MapView";
-import { blockClasses, blockLegend, PARK_COLOR, shareLegend, type Theme } from "./map/style";
+import {
+  agreementLegend,
+  blockClasses,
+  blockLegend,
+  PARK_COLOR,
+  shareLegend,
+  type Theme,
+} from "./map/style";
 import {
   formatView,
   MAX_COMPARE,
   PAGES,
   type Mode,
+  MODES,
   type Page,
   pageFromPath,
   parseView,
@@ -86,6 +95,7 @@ export function App() {
   const [regions, setRegions] = useState<RegionSummary[] | null>(null);
   const [region, setRegion] = useState<RegionDetail | null>(null);
   const [methodology, setMethodology] = useState<Methodology | null>(null);
+  const [parkserve, setParkserve] = useState<ParkServeComparison | null>(null);
   const [areas, setAreas] = useState<AreaCollection | null>(null);
   const [selection, setSelection] = useState<Selection>(NO_SELECTION);
   const [hovered, setHovered] = useState<AreaProperties | null>(null);
@@ -166,6 +176,12 @@ export function App() {
         setMethodology(m);
       })
       .catch((e: unknown) => ctl.signal.aborted || setFatal(message(e)));
+    // Optional extra (Stage 12): the app works the same without it.
+    setParkserve(null);
+    api
+      .parkserve(regionId, ctl.signal)
+      .then(setParkserve)
+      .catch(() => ctl.signal.aborted || setParkserve(null));
     return () => ctl.abort();
   }, [regionId, regions]);
 
@@ -174,7 +190,9 @@ export function App() {
       ? view.areaType
       : defaultAreaType(region)
     : null;
-  const mode: Mode = view.mode ?? "residents";
+  // The agreement view only describes the run it was computed against.
+  const modes: Mode[] = parkserve?.current ? MODES : MODES.filter((m) => m !== "parkserve");
+  const mode: Mode = view.mode && modes.includes(view.mode) ? view.mode : "residents";
   const threshold = region
     ? view.threshold !== null && region.thresholds.some((t) => t.minutes === view.threshold)
       ? view.threshold
@@ -267,7 +285,7 @@ export function App() {
   // stays as it was and is linked from the block's section (D-024 amendment).
   const onMapClick = useCallback(
     (hit: MapClick) => {
-      if (mode === "blocks") {
+      if (mode !== "residents") {
         setSelection((s) => ({ ...s, alsoIn: hit.areas, block: hit.block }));
         return;
       }
@@ -440,6 +458,8 @@ export function App() {
           region={region}
           methodology={methodology}
           city={city}
+          parkserve={parkserve}
+          areaType={areaType}
           onOpenMap={() => navigate("map")}
         />
       </div>
@@ -455,7 +475,7 @@ export function App() {
           areaType={areaType}
           onSelect={(id) => selectArea(id, true)}
         />
-        <ModeToggle value={mode} onChange={changeMode} />
+        <ModeToggle value={mode} onChange={changeMode} modes={modes} />
         {/* Block colors already show every threshold, so the walk-time choice is for areas. */}
         {mode === "residents" ? (
           <ThresholdToggle
@@ -498,10 +518,16 @@ export function App() {
             items={shareLegend()}
             note="Dashed outline: too few residents to rank."
           />
-        ) : (
+        ) : mode === "blocks" ? (
           <Legend
             title="Walk from each census block to the nearest park or natural area"
             items={blockLegend(classes)}
+          />
+        ) : (
+          <Legend
+            title="Does each block count as near a park under both methods?"
+            items={agreementLegend()}
+            note={`Source: ${parkserve?.attribution ?? "ParkServe"}. Our line: a ${region.underserved_minutes}-minute walk.`}
           />
         )}
         <Legend title="" items={[{ color: PARK_COLOR, label: "Park or natural area" }]} />
@@ -527,6 +553,7 @@ export function App() {
         hovered={hovered}
         methodology={methodology}
         city={city}
+        parkserve={parkserve}
         compare={view.compare}
         onToggleCompare={toggleCompare}
         onSelectArea={(id) => selectArea(id, true)}

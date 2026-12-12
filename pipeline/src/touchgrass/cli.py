@@ -60,6 +60,8 @@ regions_app = typer.Typer(help="Inspect and validate region configs.", no_args_i
 app.add_typer(regions_app, name="regions")
 db_app = typer.Typer(help="PostGIS schema: migrations and status.", no_args_is_help=True)
 app.add_typer(db_app, name="db")
+benchmark_app = typer.Typer(help="Compare with external models (Stage 12).", no_args_is_help=True)
+app.add_typer(benchmark_app, name="benchmark")
 
 ConfigDirOption = Annotated[
     Path | None,
@@ -477,3 +479,30 @@ def reference_cmd(
         "! figures differ, explained by the changed sources above (live layers can be edited)",
         fg="yellow",
     )
+
+
+@benchmark_app.command("parkserve")
+def benchmark_parkserve_cmd(
+    region: Annotated[str, typer.Argument(help="Region id.")],
+    config_dir: ConfigDirOption = None,
+    data_dir: DataDirOption = None,
+) -> None:
+    """Compare with TPL's ParkServe (needs the manual download; see DEPLOYMENT/README)."""
+    from touchgrass.pipeline import benchmark as bmk
+
+    cfg, paths = _region_and_paths(region, config_dir, data_dir)
+    repo = (config_dir or find_config_dir()).parent
+    try:
+        result = bmk.run_benchmark(cfg, paths, repo, progress=lambda m: typer.echo(f"→ {m}"))
+    except (MissingDataError, bmk.ChecksumError) as err:
+        typer.secho(f"✗ {err}", fg="red", err=True)
+        raise typer.Exit(code=1) from err
+    r = result.results
+    for step in r["staircase"]:
+        delta = f"  ({step['delta'] * 100:+.1f} pts)" if "delta" in step else ""
+        typer.echo(f"  {step['id']}  {step['share'] * 100:5.1f}%  {step['label']}{delta}")
+    typer.echo(
+        f"  agreement {r['agreement']['agreement']:.3f}, kappa {r['agreement']['kappa']:.3f}"
+    )
+    typer.secho(f"✓ wrote {result.results_path}", fg="green")
+    typer.echo(f"  review (local only): {result.review_path}")

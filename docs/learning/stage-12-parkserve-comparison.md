@@ -275,3 +275,115 @@ flowchart TB
 - Trust for Public Land, *2026 ParkScore Index: Portland, OR*: https://parkserve.tpl.org/downloads/pdfs/Portland_OR.pdf (access: 89.5% within a 10-minute walk; rank 9)
 - ParkScore methodology: https://www.tpl.org/parkscore/about
 - Consent and its scope: DECISIONS.md D-016 amendment 1
+
+---
+
+## 16. Results (implemented 2026-12-11)
+
+Run against TouchGrass analysis run `7c1fc6efaf00effa` and `ParkServe_gdb_05152026.zip` (SHA-256 `4b00353d…ace0b`). `touchgrass benchmark parkserve portland-or` takes about 80 s, most of it four routing runs. Two runs gave identical figures.
+
+### 16.1 Both figures
+
+| | Share | Source |
+|---|---|---|
+| TouchGrass (E0) | **85.0%** (0.85019) | Same as the map: 800 m on the OSM walk network |
+| ParkServe from the download (E5) | **89.5%** (592,141 / 661,572 = 0.89505) | `Places_Statistics`, `ID = 4159000` ("Portland city") |
+| ParkServe published | **89.5%** | 2026 ParkScore index |
+
+The download reproduces the published figure exactly, so Q4's "explain any difference" had nothing to explain.
+
+### 16.2 The staircase
+
+| Step | Share | Change |
+|---|---|---|
+| E0 TouchGrass | 85.0% | |
+| E1 + ParkServe parks (509 open-access parks touching the buffer) | 87.3% | +2.3 pts |
+| E2 + the 200 ft access rule | 91.0% | +3.7 pts |
+| E3 + half a mile (804.67 m instead of 800 m) | 91.3% | +0.2 pts |
+| E4 ParkServe service areas, our 2020 block populations | 89.4% | −1.8 pts |
+| E5 ParkServe's own population and place boundary | 89.5% | +0.1 pts |
+
+**Shapley values over all 6 orders** (the departure from §5.4's "forward and reverse", recorded in D-027): the three knobs need only 4 routing runs (distance is a cutoff on the same distances), so every order costs nothing extra.
+
+| Knob | Average step | Range over orders |
+|---|---|---|
+| Parks | +2.1 pts | +1.9 to +2.3 |
+| Access rule | +3.8 pts | +3.5 to +4.1 |
+| Distance | +0.4 pts | +0.2 to +0.5 |
+| **Total (E0→E3)** | **+6.2 pts** | |
+
+**What it says.**
+- **The access rule is the biggest single cause.** It gives *fewer* access points than ours (7,343 against 15,601 for our parks). But it counts any street within 61 m of a park, across fences, freeways and rivers, where ours needs a path within 15 m of the edge or a mapped entrance. It also gives distance 0 to blocks inside a park.
+- **Inventory is second:** ParkServe includes golf courses, trail corridors and community gardens that our D-018 rules leave out (§16.4).
+- **The half mile barely matters** (4.7 m more).
+- **E3→E4 is negative.** ParkServe's own service areas reach fewer of our residents than its rule does on our network. Their network (Esri StreetMap Premium) and their polygon method are bundled in this step, as planned. One likely part: our OSM network has more footpaths than a street network.
+
+### 16.3 Agreement
+
+Block by block (E0 against E4), weighted by 652,503 residents:
+
+| | ParkServe: within | ParkServe: not within |
+|---|---|---|
+| **TouchGrass: within** | 533,982 | 20,768 |
+| **TouchGrass: not within** | 49,656 | 48,097 |
+
+**Agreement 89.2%, Cohen's κ 0.52** ("moderate" on the Landis–Koch scale). The two methods agree on most residents, but κ is held down because almost everyone is "within" under both. Disagreements lean 2.4 to 1 towards "only ParkServe".
+
+### 16.4 Inventory
+
+| | |
+|---|---|
+| Park area, ours / ParkServe's (inside the city boundary) | 52.7 km² / 53.2 km² |
+| Overlap | 47.1 km² |
+| Precision (our area also in ParkServe) | 89.5% |
+| Recall (ParkServe's area also ours) | 88.6% |
+| ParkServe parks mostly covered by ours | 213 of 252 (84.5%) |
+
+Largest **ParkServe-only** areas: Heron Lakes, Glendoveer, Eastmoreland and Rose City golf courses, the Springwater Corridor Trail, and the Colwood property. Largest **TouchGrass-only** areas: Delta Park West and Smith and Bybee Wetlands Natural Area. §5.6 expected schoolyards to show up on ParkServe's side; the large differences turned out to be golf courses and trails.
+
+### 16.5 Field checks (7 of the largest disagreements)
+
+For each neighborhood: which park each method relies on for the disagreeing residents. Checked with the cached ParkServe layers (local only), our parks, and the OSM objects themselves (openstreetmap.org, API v0.6).
+
+| # | Neighborhood | TG / PS | Disagreeing residents | Cause | Bucket |
+|---|---|---|---|---|---|
+| 1 | Irvington | 81% / 37% | 3,904 only TouchGrass | 3,186 rely on OSM way 39375771: an unnamed `leisure=park` (0.7 ha) beside Irvington Elementary School, with no other tags. 425 rely on way 39193313. ParkServe has neither | Inventory (ours) |
+| 2 | Sullivan's Gulch | 99% / 69% | 1,269 only TouchGrass | All rely on way 39193313: `leisure=park` (0.3 ha), tagged `operator=Fred Meyer` / `Kroger`. Run by a grocery chain, so most likely a private plaza, not a public park (not checked on the ground) | Inventory (**likely our error**) |
+| 3 | Hayden Island | 53% / 13% | 1,300 only TouchGrass | All rely on way 398440118: an unnamed 484 m² `leisure=park` with no other tags, on the island's residential side. Probably a private community green | Inventory (ours, doubtful) |
+| 4 | Northwest Heights | 100% / 75% | 1,482 only TouchGrass | 1,316 rely on Forest Heights Open Space (75.6 ha natural area, OSM). ParkServe has smaller "Forest Heights Park" and "Forest Heights Trails" polygons there | Inventory (natural areas we include) |
+| 5 | Hazelwood | 65% / 88% | 6,320 only ParkServe | Glendoveer Golf Course (3,237) and the I-205 Multi Use Path (2,310). We exclude golf courses and linear trails (D-018); our median walk for these blocks is 992 m | Inventory (ParkServe's) |
+| 6 | Montavilla | 78% / 98% | 3,291 only ParkServe | I-205 Multi Use Path (1,747), Montavilla Park (876: the same park in both, reached sooner under the 200 ft rule), Vestal Community Garden (795) | Inventory + access rule |
+| 7 | Sumner | 14% / 82% | 1,424 only ParkServe | ParkServe's "Unknown Park" (828), Helensview Community Garden (579), I-205 Multi Use Path (405). Our nearest parks are Sacajawea Park and Maywood Commons, at a median 1.2 km | Inventory (ParkServe's) |
+
+**Findings about our own data (§14's last risk).**
+- Checks 1–3 point to small, untagged or privately operated `leisure=park` polygons that pass our rules and give whole blocks "access".
+- Way 39193313 (operated by Fred Meyer) is very likely not a public park.
+- A possible rule change: require a name, or exclude `operator` values that are businesses, for parks under about 1 ha. That would go through a new decision (it changes the headline figure), not into this stage.
+- Irvington's 0.7 ha green beside a school may be a real, public school park. ParkServe doesn't list it, so it needs a look on the ground.
+
+### 16.6 What changed in the code
+
+- **Pipeline:**
+  - `benchmarks.parkserve` config;
+  - `core/access.py: buffer_crossing_points`;
+  - `core/benchmark.py` (shares, point-in-polygon, decomposition, κ);
+  - `pipeline/benchmark.py` (verify, bbox read, four routing runs, outputs);
+  - the `touchgrass benchmark parkserve` CLI;
+  - migration 0010 and its loader;
+  - `reference` skips benchmark inputs.
+- **API:** `GET …/benchmarks/parkserve` and `parkserve_agreement` in block tiles.
+- **Web:**
+  - About: "Compared with ParkServe";
+  - map mode "Compared with ParkServe", offered only when the comparison matches the run being shown;
+  - block panel sentence.
+- **Tests (synthetic only):**
+  - pipeline: 21 new (geometry of the 200 ft rule, decomposition with interacting knobs, hand-computed κ, manual-source checks, GPKG read, synthetic end to end, DB load without geometry, config);
+  - API: 3 (figures only, 404, tile attribute);
+  - web: 9.
+
+### 16.7 Limitations
+
+- **E3→E4 bundles network and method,** as planned. We don't have Esri's network.
+- **Tile caching:** the ETag is keyed by run, not by benchmark. Re-running the benchmark against the same run can serve old agreement colors until `max-age` (5 minutes) expires.
+- **Production:** the comparison reaches the live site only after `touchgrass db migrate` and `touchgrass load portland-or` against Neon, then an API deploy. The API now expects schema 10.
+- **The κ scale words** are a convention (Landis and Koch, 1977), not a test.

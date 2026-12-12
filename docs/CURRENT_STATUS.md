@@ -6,17 +6,18 @@ _Last updated: 2026-12-11_
 
 | Item | Status |
 |---|---|
-| Phase | **All 11 stages complete.** Live at https://luangia.github.io/touch-grass/ |
+| Phase | **Stages 1–11 complete; Stage 12 (ParkServe comparison) reviewed: every acceptance criterion passes locally, and CI runs once it's pushed.** Live at https://luangia.github.io/touch-grass/ (without Stage 12 until it's deployed) |
 | Completed stages | 1 Foundations · 2 Boundaries & population · 3 Parks · 4 PostGIS · 5 Walk network · 6 Walking accessibility · 7 Neighborhood metrics · 8 API · 9 Interactive map (2026-11-23) · 10 Comparison, rankings, methodology (2026-11-24) · 11 Hardening, deployment, portfolio (2026-11-25) |
-| Current stage | 11: Testing hardening, deployment and portfolio. [Lesson](learning/stage-11-hardening-deployment.md) §13–16; decisions D-026. Your steps: [DEPLOYMENT.md](DEPLOYMENT.md) |
-| Code | `pipeline/`: … + `analyze`, `metrics`, `reference`, `db create-reader`; 253 tests. `api/`: FastAPI, 10 endpoints, Dockerfile; 42 tests. `web/`: map, Rankings, Compare, About, light/dark; 52 tests (2 skip without a live API). `e2e/`: 8 Playwright smoke tests. CI green on GitHub; deployed (Pages, Render, Neon) |
-| Database | schema at migration 0009; portland-or loaded (latest run `7c1fc6efaf00effa`; the loaded metrics record still shows Stage 10's uncommitted code, while the metrics files on disk are from the clean commit `698066d`). A fresh-clone rehearsal reproduced every figure (lesson §14) |
-| Git | `main` at `131d3f1` (Stage 11 planning). Stage 11 implementation uncommitted |
+| Current stage | 12: Comparison with ParkServe. [Lesson](learning/stage-12-parkserve-comparison.md) (results §16); decisions D-027 |
+| Code | `pipeline/`: … + `analyze`, `metrics`, `reference`, `db create-reader`, `benchmark parkserve`; 274 tests. `api/`: FastAPI, 11 endpoints, Dockerfile; 45 tests. `web/`: map (3 views), Rankings, Compare, About, light/dark; 73 tests. `e2e/`: 9 Playwright smoke tests. Deployed (Pages, Render, Neon) at Stage 11 |
+| Database | local schema at migration 0010 (Neon still at 0009); portland-or loaded with the ParkServe comparison (latest run `7c1fc6efaf00effa`; the loaded metrics record still shows Stage 10's uncommitted code, while the metrics files on disk are from the clean commit `698066d`). A fresh-clone rehearsal reproduced every figure (lesson §14) |
+| Git | `main` at `5af59be` (ParkServe consent + Stage 12 prep). Stage 12 implementation uncommitted |
 
 ## Currently being worked on
 
 - Deployed and verified: CI green, 8/8 smoke tests pass against the live site. Next: `/learn:portfolio` for the write-up.
-- ParkServe: TPL gave written consent (D-016 amendment 1, 2026-12-11). **Stage 12 (comparison with ParkServe) prepared**, awaiting approval of its decisions (lesson §12). Nothing downloaded.
+- **Stage 12 implemented (2026-12-11):** TouchGrass 85.0% vs ParkServe 89.5% (reproduced from TPL's own layers). The gap decomposes into access rule +3.8, parks +2.1, half mile +0.4 points (Shapley over all orders), then −1.8 for their service areas and network and +0.1 for their population. The methods agree on 89% of residents (κ 0.52). Field checks found small private or untagged `leisure=park` polygons in our data (lesson §16.5). Awaiting review; not committed or deployed.
+- Draft results note for TPL: in the Stage 12 completion report (the user sends it).
 
 ## Accepted decisions (summary)
 
@@ -38,8 +39,10 @@ uv run pytest                            # -m data / -m db to select; db tests u
 
 ## Next steps
 
-1. Portfolio notes written (`docs/PORTFOLIO.md`, local only).
-2. Optional: check the wake notice after the API has slept (15 min idle).
+1. Stage 12 reviewed (2026-12-11): 6 of 7 criteria passed; "CI green" isn't verified until the commit is pushed. Next: approve, commit and push, then confirm CI.
+2. Deploy it: `db migrate` + `load` on Neon from this laptop, then push (the API expects schema 10). Steps in [DEPLOYMENT.md](DEPLOYMENT.md).
+3. Decide whether to tighten the park rules for small unnamed or business-operated `leisure=park` polygons (found in §16.5; changes the headline figure, so it needs its own decision).
+4. Send TPL the results note.
 
 ## Blockers / risks being watched
 

@@ -14,6 +14,7 @@ export type Ranking = Schemas["Ranking"];
 export type Comparison = Schemas["Comparison"];
 export type ResidentComparison = Schemas["ResidentComparison"];
 export type ContextValue = Schemas["ContextValue"];
+export type ParkServeComparison = Schemas["ParkServeComparison"];
 export type RankMetric = "pct_within" | "underserved_pop" | "priority_score" | "barrier_gap";
 
 export const API_URL: string = (import.meta.env.VITE_API_URL ?? "http://localhost:8000").replace(
@@ -112,6 +113,14 @@ export const api = {
     getJson<Comparison>(
       `${region(id)}/compare?area_ids=${areaIds.map(encodeURIComponent).join(",")}`,
       signal,
+    ),
+  /** The ParkServe comparison (Stage 12), or null when the region has none. */
+  parkserve: (id: string, signal?: AbortSignal) =>
+    getJson<ParkServeComparison>(`${region(id)}/benchmarks/parkserve`, signal).catch(
+      (err: unknown) => {
+        if (err instanceof ApiError && err.status === 404) return null;
+        throw err;
+      },
     ),
   parksUrl: (id: string) => `${API_URL}${region(id)}/parks`,
   blockTilesUrl: (id: string) => `${API_URL}${region(id)}/tiles/blocks/{z}/{x}/{y}.pbf`,

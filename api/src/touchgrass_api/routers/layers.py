@@ -61,7 +61,13 @@ b AS MATERIALIZED (
            cb.geoid20, ba.pop20, ba.reachable, ba.network_m, ba.walk_min, ba.straight_m,
            ba.detour_ratio,
            ba.nearest_park_id, pk.name AS nearest_park_name, r.parks_reachable,
-           r.reachable_park_ha
+           r.reachable_park_ha,
+           -- Stage 12: how ParkServe classifies the block (absent if never compared).
+           CASE WHEN f.geoid20 IS NULL THEN NULL
+                WHEN f.ours_within AND f.theirs_within THEN 'both'
+                WHEN f.ours_within THEN 'touchgrass_only'
+                WHEN f.theirs_within THEN 'parkserve_only'
+                ELSE 'neither' END AS parkserve_agreement
     FROM env, {SCHEMA}.census_blocks cb
     JOIN {SCHEMA}.block_access ba
       ON ba.region_id = cb.region_id AND ba.geoid20 = cb.geoid20 AND ba.run_id = %(run)s
@@ -70,6 +76,11 @@ b AS MATERIALIZED (
     -- Unnamed parks have no name: the attribute is then absent from the tile (MVT drops NULLs).
     LEFT JOIN {SCHEMA}.parks pk
       ON pk.region_id = ba.region_id AND pk.park_id = ba.nearest_park_id
+    -- Only a comparison made against this same run describes these distances.
+    LEFT JOIN {SCHEMA}.benchmarks bm
+      ON bm.region_id = ba.region_id AND bm.benchmark = 'parkserve' AND bm.run_id = ba.run_id
+    LEFT JOIN {SCHEMA}.block_benchmark_flags f
+      ON f.region_id = bm.region_id AND f.benchmark = bm.benchmark AND f.geoid20 = ba.geoid20
     WHERE cb.region_id = %(region)s
       AND cb.geom && ST_Transform(env.e, 4326)
 )

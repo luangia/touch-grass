@@ -254,3 +254,12 @@ def test_every_configured_source_needs_a_licence() -> None:
     data["study_boundary"]["license"]["url"] = "http://insecure.example"
     with pytest.raises(ValidationError, match="url"):
         RegionConfig.model_validate(data)
+
+
+def test_parkserve_benchmark_requires_network() -> None:
+    data = load_region("portland-or", REPO_CONFIG_DIR).model_dump(mode="json")
+    assert data["benchmarks"]["parkserve"]["place_geoid"] == "4159000"
+    data["network"] = None
+    data["metrics"] = None
+    with pytest.raises(ValidationError, match=r"'benchmarks\.parkserve' requires 'network'"):
+        RegionConfig.model_validate(data)

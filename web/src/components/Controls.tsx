@@ -96,14 +96,15 @@ export function AreaTypeToggle(props: {
 const MODE_LABELS: Record<Mode, string> = {
   residents: "Residents near a park",
   blocks: "Walk from each block",
+  parkserve: "Compared with ParkServe",
 };
 
-/** The two questions the map answers, one at a time (D-024 amendment). */
-export function ModeToggle(props: { value: Mode; onChange: (mode: Mode) => void }) {
+/** The questions the map answers, one at a time (D-024 amendment); `modes` limits them. */
+export function ModeToggle(props: { value: Mode; onChange: (mode: Mode) => void; modes?: Mode[] }) {
   return (
     <fieldset className="control segmented">
       <legend>Show</legend>
-      {MODES.map((m) => (
+      {(props.modes ?? MODES).map((m) => (
         <label key={m}>
           <input
             type="radio"

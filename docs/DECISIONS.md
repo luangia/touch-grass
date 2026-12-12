@@ -579,3 +579,27 @@ TouchGrass is a public portfolio project, so clipping, reprojecting or overlayin
 - **Label contrast.** The dark basemap's mid-grey labels (rgb 101,101,101) nearly vanished over the share colors. Every basemap text label now uses the page's ink with a strong page-colored halo (both themes; a test requires a WCAG contrast of at least 7:1 between text and halo). The map credits' plain text uses the muted token, readable in dark mode.
 
 **Amendment 2 (2026-11-25; "build the touch grass toy"):** while a sleeping API wakes (the wake notice, after 3 s), the loading screen shows a strip of grass to brush, with a counter ("You've touched 37 blades of grass"). It needs no data or requests, so it works while the API is asleep. It never shows on a fast load. Someone still brushing when the data arrives gets a "Your map is ready →" button instead of a sudden switch; someone who never touched it goes straight to the map. Canvas drawing; the physics (damped springs, a light wind) is pure and unit-tested; the loop pauses when the grass is still; no wind and no back-and-forth sway under reduced motion; Space or Enter sends a gust for keyboard users. Chosen over a quiz or a game because the wait is short, rare and shouldn't ask anything of the visitor.
+
+---
+
+## D-027 — Comparison with ParkServe: manual pinned source, decomposition, agreement view
+
+**Status:** Accepted (2026-12-11, Stage 12 Q1–Q6, "approved as recommended"). Consent: D-016 amendment 1.
+
+| # | Choice |
+|---|---|
+| Q1 | **Manual browser download** of the national ParkServe geodatabase (`ParkServe_gdb_05152026.zip`, 1,022,184,221 bytes), with its SHA-256 pinned in the region config under `benchmarks.parkserve`. `touchgrass benchmark parkserve <region>` refuses a missing or different file and says where to download it. It's a separate command, not part of `fetch`, so a fresh clone and CI work without it. |
+| Q2 | **Map:** a block agreement view ("Compared with ParkServe"). Our census blocks are colored by agreement: both, only TouchGrass, only ParkServe, neither. No ParkServe geometry is served. |
+| Q3 | **The full decomposition** E0→E5, plus block and area agreement and the park-inventory comparison. |
+| Q4 | **Both figures:** the published 2026 ParkScore (89.5%) and the share computed from the download's `Places_Statistics` row (592,141 / 661,572 = 89.51%). |
+| Q5 | **E4 uses our 2020 block populations**, counting our blocks whose interior point lies inside a ParkServe service area, so that E4→E5 isolates ParkServe's population surface and place boundary. |
+| Q6 | **The note to TPL:** I draft it; the user sends it. |
+
+**How it's built, and departures from the lesson:**
+1. **Shapley over every order, not "forward and reverse".** The three swappable knobs (parks, access rule, distance) need 2³ = 8 routing runs over 4 distinct park/access combinations, since distance is only a cutoff. From those, every order (3! = 6) is free. The results file keeps each order's steps; the UI shows the average step per knob (the Shapley value, which sums exactly to the total) and its smallest and largest step. Reporting only two orders would have hidden the spread for nothing.
+2. **The 200 ft rule, as implemented.** Access points are where our walk edges cross the boundary of a 60.96 m buffer around each ParkServe or TouchGrass park (`core/access.py: buffer_crossing_points`). A block inside a park polygon gets distance 0 under this rule, like ParkServe's service areas, which include the park itself. TPL's documentation intersects the buffer with Esri StreetMap Premium. We use our OSM walk network, so E2 is "their rule on our network".
+3. **Layer names come from the file, not the docs.** The service areas are in `AllServiceAreas` (the documented `10MW_ServiceAreas` doesn't exist in this release). The place is `Places_Statistics` row `ID = 4159000` ("Portland city"). Open access means `Park_Access = 3`. All of these are config values.
+4. **Reading:** a bounding-box read of only the region's part of the national GDB inside the zip (GDAL `/vsizip/`, about 1 s), filtered to open-access parks that intersect the analysis buffer.
+5. **What's committed and what isn't.** `results/<region>/parkserve_comparison.json` holds derived statistics only (shares, the decomposition, agreement counts, area shares, inventory precision and recall, and the names and areas of the largest park differences) and no coordinates. A test checks that. Review files (`parkserve_review.geojson`, inventory pieces, cached ParkServe parks and service areas) stay in git-ignored `data/processed/<region>/parkserve/`.
+6. **Database and API:** migration 0010 adds `benchmarks` (the summary, tied to its analysis run) and `block_benchmark_flags` (two booleans per block). Neither table has a geometry column. `GET /api/v1/regions/{id}/benchmarks/parkserve` returns figures only; block tiles gain `parkserve_agreement`, but only when the comparison was made against the run being shown. `RESPONSE_VERSION` is now 4.
+7. **The reference ignores benchmark inputs.** `touchgrass reference` skips the `parkserve` manifest, so `results/<region>/reference.json` reproduces without the manual download.

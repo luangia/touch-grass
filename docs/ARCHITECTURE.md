@@ -141,6 +141,15 @@ block_park_reach  (region_id, run_id, geoid20, parks_reachable, reachable_park_h
 
 No foreign keys to the *current* `analysis_areas`, for the same reason as `block_access`: a historical run keeps the areas it was computed with.
 
+**Added in Stage 12** (migration 0010, D-027). External comparisons, figures only: neither table has a geometry column, so ParkServe shapes can't enter the database (D-016 amendment 1):
+
+```
+benchmarks             (region_id, benchmark, run_id, generated_at, attribution, summary jsonb)
+                                                    PK (region_id, benchmark); FK → analysis_runs
+block_benchmark_flags  (region_id, benchmark, geoid20, ours_within, theirs_within)
+                                                    PK (…, geoid20); FK → benchmarks, census_blocks
+```
+
 **Why not store the walk graph in PostGIS?** We traverse it in Python (NetworkX). Persisting it as GraphML/GeoPackage in `data/processed/` is simpler. Edges may optionally be loaded for display later (pgRouting is a future option).
 
 ## 5. Geospatial processing pipeline (details)
@@ -182,6 +191,7 @@ Weighted median distance uses each block's population as its weight (so an empty
 | `GET /api/v1/regions/{region_id}/parks` | GeoJSON parks (simplified) |
 | `GET /api/v1/regions/{region_id}/tiles/blocks/{z}/{x}/{y}.pbf` | MVT of blocks with access distance (D-010) |
 | `GET /api/v1/regions/{region_id}/methodology` | Parameters, sources, licenses, limitations |
+| `GET /api/v1/regions/{region_id}/benchmarks/parkserve` | Stage 12: both shares, the E0→E5 staircase, Shapley decomposition, agreement and κ, area shares, inventory precision/recall. `404` if never run. No geometry |
 | `GET /health` | Liveness + DB check |
 
 Conventions: snake_case JSON, Pydantic response models, `404` for unknown region/area, `422` for invalid params, OpenAPI docs at `/docs`. No auth (public, read-only data).
@@ -192,7 +202,7 @@ Conventions: snake_case JSON, Pydantic response models, `404` for unknown region
 - **`rankings`:**
   - `metric` ∈ `pct_within` / `underserved_pop` / `priority_score`, mapped to fixed SQL expressions.
   - The share and priority rankings include only areas with at least `min_residents_for_ranking` residents.
-- **Block tiles:** z12–14 only (`422` outside that range), `204` when a tile is empty, layer `blocks` with `geoid20`, `pop20`, `reachable`, `network_m`, `walk_min`, `nearest_park_id`, `nearest_park_name` (absent for unnamed parks), `parks_reachable`, `reachable_park_ha`.
+- **Block tiles:** z12–14 only (`422` outside that range), `204` when a tile is empty, layer `blocks` with `geoid20`, `pop20`, `reachable`, `network_m`, `walk_min`, `nearest_park_id`, `nearest_park_name` (absent for unnamed parks), `parks_reachable`, `reachable_park_ha`, and (Stage 12) `parkserve_agreement` ∈ both / touchgrass_only / parkserve_only / neither, present only when the comparison was made against the run being shown.
 - **GeoJSON:** simplified to 5 m in the analysis CRS, 6 decimals.
 - **Middleware:** gzip above 1 KB; CORS from `TOUCHGRASS_CORS_ORIGINS`, GET only.
 - **Sessions:** read-only. The app refuses to start against a schema version other than the one it expects.
@@ -271,7 +281,7 @@ Verified at planning time (2026-11-22) unless marked **[verify]** — items mark
 | **OpenStreetMap** (dated Geofabrik extract, e.g. `oregon-261101.osm.pbf`; D-017) | Walk network (streets, footways, paths, crossings); parks; entrances | Global; Portland is well mapped | .osm.pbf (Protocol Buffers), MD5 published per file; read with pyosmium (areas assembled from ways + multipolygon relations) | **ODbL 1.0** (attribution; share-alike for derived databases) | Continuous upstream; we pin a dated snapshot (yearly 1 Jan files kept long-term, monthly/daily recent) | Stage 3: candidate areas → config rules (D-018) → overlap-merged park units. Stage 5: walk network + entrances | raw: `data/raw/<region>/osm/`; `green_candidates`, `parks` (GeoParquet) | Tag inconsistency; "walk" includes roads without sidewalks; entrances unevenly mapped; snapshot date matters |
 | **Metro RLIS — ORCA** (Outdoor Recreation & Conservation Areas) | Authoritative parks/natural areas with ownership | Portland metro (3 counties) | ArcGIS FeatureServer (`Outdoor_Recreation_and_Conservation_Areas_ORCA/FeatureServer/5`), filtered `UNITTYPE IN ('Park','Natural Area') AND STATUS <> 'Planned'` | RLIS Open Database EULA (verified 2026-11-22, same terms as the City Boundaries layer): attribution statement + licence link required; CC BY 4.0 / ODC-By compatible | Periodic | Validation comparison against OSM parks (D-003) | `data/processed` (validation only) | Portland-specific; attribute schema to learn |
 | **City of Portland park boundaries** (Parks & Recreation; e.g., "Park Site Taxlots") | City-owned park sites | City of Portland | ArcGIS service | City terms **[verify]** | Updated 2026 | Optional second validation source | — | Taxlot-based: may include non-public parcels |
-| **Trust for Public Land ParkServe** | National parks + 10-minute walk service areas | ~15,000 US cities incl. Portland | Shapefile / FGDB downloads | **Restrictive** (ParkServe Terms of Use, May 2023; verified 2026-11-22): all rights reserved; one copy may be downloaded for **personal, non-commercial** use only, and not modified, publicly displayed or transferred without TPL's prior written consent. Contains OSM (ODbL) and Esri material | Annual | **Written consent received** (D-016 amendment 1, 2026-12-11): use for this project. Kept to the request's scope: Portland only; comparison statistics and maps with attribution; no redistribution (files stay in git-ignored `data/`, never served raw). TPL doesn't currently save park access points. Not yet downloaded; the comparison is a future stage | nowhere yet | Uses ½-mile walk areas from access points; method differs from ours |
+| **Trust for Public Land ParkServe** | National parks + 10-minute walk service areas | ~15,000 US cities incl. Portland | Shapefile / FGDB downloads | **Restrictive** (ParkServe Terms of Use, May 2023; verified 2026-11-22): all rights reserved; one copy may be downloaded for **personal, non-commercial** use only, and not modified, publicly displayed or transferred without TPL's prior written consent. Contains OSM (ODbL) and Esri material | Annual | **Written consent received** (D-016 amendment 1, 2026-12-11): use for this project. Kept to the request's scope: Portland only; comparison statistics and maps with attribution; no redistribution (files stay in git-ignored `data/`, never served raw). TPL doesn't currently save park access points. Downloaded manually and pinned by SHA-256 (D-027); read with a bbox filter, never committed | `touchgrass benchmark parkserve` (Stage 12) → derived statistics in `results/<region>/parkserve_comparison.json` | Uses ½-mile walk areas from access points; method differs from ours |
 | *Future:* **Annual NLCD 1.1** (land cover, 30 m, 1985–2024) | Land-cover raster | CONUS | GeoTIFF / COG | Public domain | Annual | Zonal statistics | — | 30 m too coarse for small parks |
 | *Future:* **USFS Tree Canopy Cover v2023.5** (30 m, 1985–2023) | % canopy raster | CONUS | GeoTIFF | Public domain | Periodic | Zonal stats per block/area | — | 30 m; deferred (non-MVP) |
 

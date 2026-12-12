@@ -684,3 +684,53 @@ TPL replied to the 2026-11-23 request: they're "happy for you to use the ParkSer
 
 - **Recorded:** D-016 amendment 1, ARCHITECTURE §9 and CURRENT_STATUS. Use stays within the requested scope: Portland only, comparison statistics and maps with attribution, no redistribution.
 - **Not done:** nothing has been downloaded from ParkServe yet. The comparison will be a new stage, once it is approved.
+
+## 2026-12-11 — Stage 12 implemented: comparison with ParkServe (D-027)
+
+**Approved:** Q1–Q6 as recommended. The ParkServe zip was downloaded manually by the user; SHA-256 pinned in `config/regions/portland-or.yaml`.
+
+**Built:**
+- **Pipeline:**
+  - `touchgrass benchmark parkserve <region>`: verify the pinned file; bbox-read the region's part of the national GDB (about 1 s); route four park × access combinations on our network; compute E4 by point-in-polygon and E5 from `Places_Statistics`; then agreement, areas and inventory.
+  - New code: `core/access.py: buffer_crossing_points` and `core/benchmark.py`.
+  - Migration 0010 (`benchmarks`, `block_benchmark_flags`, no geometry) and its loader. `reference` ignores benchmark inputs.
+- **API:** `GET /api/v1/regions/{id}/benchmarks/parkserve` (figures only). Block tiles gain `parkserve_agreement`. Schema 10, `RESPONSE_VERSION` 4.
+- **Web:**
+  - About: "Compared with ParkServe" (staircase, Shapley table, κ, largest area gaps, park differences, attribution and citation);
+  - a third map view coloring blocks by agreement (PuOr ends for the two disagreements);
+  - a sentence in the block panel.
+
+**Results:** E0 85.0% → E1 87.3% → E2 91.0% → E3 91.3% → E4 89.4% → E5 89.5% (published: 89.5%). Shapley: access +3.8, parks +2.1, distance +0.4 points. Agreement 89.2% of residents, κ 0.52. Inventory precision 89.5%, recall 88.6%. The full results and 7 field checks are in the lesson, §16.
+
+**Departures from the plan (recorded in D-027):**
+- Shapley over all 6 orders instead of forward and reverse: it needs the same 4 routing runs.
+- The service-area layer is `AllServiceAreas`, not the documented `10MW_ServiceAreas`.
+- The 200 ft rule runs on our OSM network.
+
+**Tests** (synthetic data only; no ParkServe data in any test):
+- pipeline: 274 (+21);
+- API: 45 (+3);
+- web: 73 (+9);
+- e2e: 9, passing; their seed now includes a synthetic benchmark.
+
+Ruff, mypy and Prettier are clean. Checked in the browser against the real loaded data: the map view, the block panel, About on desktop and at 375 px (no sideways scrolling) and no console errors.
+
+**Found about our own data:** small untagged or business-operated `leisure=park` polygons give whole blocks "access" (Irvington, Sullivan's Gulch, Hayden Island; one is tagged `operator=Fred Meyer`). Not changed in this stage; a rule change needs its own decision.
+
+**Not done:** not committed or deployed (Neon needs `migrate` + `load`, then an API deploy). The TPL note is drafted in the completion report, not sent.
+
+### 2026-12-11: Stage 12 review
+
+| Acceptance criterion | Result |
+|---|---|
+| ParkServe's figure reproduced from its own layers | **Passed:** 592,141 / 661,572 = 89.505%, published 89.5% |
+| The decomposition sums to the gap | **Passed:** the staircase sums to E5 − E0 (4.486 pts); all 6 orders sum to 6.238 pts; the Shapley values sum to 6.239 (rounding) |
+| At least 5 disagreements field-checked | **Passed:** 7 checked, from the data and OSM objects (lesson §16.5). None on the ground |
+| Inventory compared | **Passed:** precision 89.5%, recall 88.6%, largest pieces named |
+| About shows the comparison with TPL attribution | **Passed:** tested, and checked in the browser on desktop and at 375 px |
+| No ParkServe file or geometry committed or served | **Passed:** `data/` is ignored; no tracked ParkServe files; the results JSON has no coordinates or ParkServe ids; the API test asserts no geometry; the new tables have no geometry columns |
+| Tests and CI green | **Partly:** all local suites pass (pipeline 274, API 45, web 73, e2e 9). **CI not verified:** nothing has been pushed |
+
+**Fixed during the review:**
+- Lesson §16.4 said the inventory was compared inside the buffer; the code clips to the city boundary. The doc now says so.
+- `_inventory` no longer reprojects the same frames repeatedly. The output is identical: only the timestamp and code hash changed when rerun.

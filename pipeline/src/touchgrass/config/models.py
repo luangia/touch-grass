@@ -10,6 +10,7 @@ never accepts settings that nothing uses:
   Stage 3: OSM extract (osm) and park classification rules (parks).
   Stage 5: walk network and park access points (network).
   Stage 7: area metrics, rankings and ACS context indicators (metrics).
+  Stage 12: external benchmarks (benchmarks.parkserve).
 """
 
 from __future__ import annotations
@@ -425,6 +426,64 @@ class MetricsConfig(_StrictModel):
         return self
 
 
+# ----------------------------------------------------------------------------- benchmarks
+
+
+class ParkServeLayers(_StrictModel):
+    """Layer and field names inside the ParkServe download (checked against the file)."""
+
+    gdb: str = Field(min_length=1, description="Path of the .gdb inside the zip")
+    parks: str = Field(default="Parks", min_length=1)
+    service_areas: str = Field(default="AllServiceAreas", min_length=1)
+    places: str = Field(default="Places_Statistics", min_length=1)
+    park_id_field: str = Field(min_length=1, description="Park id in the parks layer")
+    park_name_field: str = Field(min_length=1)
+    park_access_field: str = Field(default="Park_Access", min_length=1)
+    park_access_open: int = Field(default=3, description="Value meaning open public access")
+    service_area_park_id_field: str = Field(
+        min_length=1, description="Park id in the service-area layer"
+    )
+    place_id_field: str = Field(min_length=1, description="Place GEOID field in places layer")
+    place_population_field: str = Field(min_length=1, description="Total population")
+    place_served_field: str = Field(
+        min_length=1, description="Population within a 10-minute walk of a park"
+    )
+
+
+class PublishedFigure(_StrictModel):
+    """A figure the benchmark's owner published, cited with its source."""
+
+    share: float = Field(gt=0, le=1)
+    source: str = Field(min_length=1)
+    url: str = Field(pattern=r"^https://\S+$")
+
+
+class ParkServeBenchmark(_StrictModel):
+    """Trust for Public Land ParkServe, used under written consent (D-016 amendment 1).
+
+    A manual source: TPL's download page refuses automated requests, so the file is
+    downloaded in a browser and pinned here by SHA-256. It never leaves ``data/``.
+    """
+
+    file: str = Field(min_length=1, description="File name under data/raw/<region>/parkserve/")
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$", description="Pinned checksum of the file")
+    download_url: str = Field(pattern=r"^https://\S+$", description="Where to download it")
+    place_geoid: str = Field(pattern=r"^\d{7}$", description="Census place GEOID of the city")
+    layers: ParkServeLayers
+    published: PublishedFigure
+    half_mile_m: float = Field(default=804.672, gt=0, description="ParkServe's walk distance")
+    access_buffer_m: float = Field(
+        default=60.96, gt=0, description="ParkServe's 200 ft access-point buffer"
+    )
+    attribution: str = Field(min_length=1)
+    citation: str = Field(min_length=1)
+    license: SourceLicense
+
+
+class BenchmarksConfig(_StrictModel):
+    parkserve: ParkServeBenchmark | None = None
+
+
 # ----------------------------------------------------------------------------- region
 
 
@@ -460,6 +519,7 @@ class RegionConfig(_StrictModel):
     parks: ParksConfig | None = None
     network: NetworkConfig | None = None
     metrics: MetricsConfig | None = None
+    benchmarks: BenchmarksConfig | None = None
 
     @model_validator(mode="after")
     def _metrics_consistent(self) -> Self:
@@ -490,6 +550,13 @@ class RegionConfig(_StrictModel):
     def _network_needs_parks(self) -> Self:
         if self.network is not None and self.parks is None:
             raise ValueError("'network' requires 'parks' (access points are attached to parks)")
+        return self
+
+    @model_validator(mode="after")
+    def _benchmarks_need_network(self) -> Self:
+        has_parkserve = self.benchmarks is not None and self.benchmarks.parkserve is not None
+        if has_parkserve and self.network is None:
+            raise ValueError("'benchmarks.parkserve' requires 'network' (it reruns routing)")
         return self
 
     @model_validator(mode="after")

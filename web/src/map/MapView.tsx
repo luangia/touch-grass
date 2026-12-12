@@ -32,6 +32,7 @@ import type { Mode } from "../state/url";
 import { type Bounds, expandBounds, MAX_PAN_KM } from "./bounds";
 import {
   type BlockClass,
+  agreementColorExpression,
   blockColorExpression,
   fallbackBasemap,
   LABEL_STYLE,
@@ -39,6 +40,7 @@ import {
   PARK_STYLE,
   shareColorExpression,
   type Theme,
+  type Agreement,
 } from "./style";
 
 export type { Bounds } from "./bounds";
@@ -55,6 +57,7 @@ export type BlockProperties = {
   nearest_park_name?: string;
   parks_reachable?: number;
   reachable_park_ha?: number;
+  parkserve_agreement?: Agreement; // Stage 12: absent where there is no comparison
 };
 
 export type MapClick = { areas: AreaProperties[]; block: BlockProperties | null };
@@ -131,7 +134,9 @@ export const BASEMAP_UNAVAILABLE =
 
 /** Areas are opaque in the residents view; in the blocks view transparent but clickable. */
 const areaOpacity = (mode: Mode) => (mode === "residents" ? 1 : 0);
-const blockVisibility = (mode: Mode) => (mode === "blocks" ? "visible" : "none");
+const blockVisibility = (mode: Mode) => (mode === "residents" ? "none" : "visible");
+const blockColor = (mode: Mode, classes: BlockClass[]) =>
+  mode === "parkserve" ? agreementColorExpression() : blockColorExpression(classes);
 
 function addDataLayers(
   map: MLMap,
@@ -177,7 +182,7 @@ function addDataLayers(
         "source-layer": "blocks",
         minzoom: BLOCK_MIN_ZOOM,
         layout: { visibility: blockVisibility(mode) },
-        paint: { "fill-color": blockColorExpression(classes), "fill-opacity": 0.85 },
+        paint: { "fill-color": blockColor(mode, classes), "fill-opacity": 0.85 },
       },
       belowRoads,
     ],
@@ -348,7 +353,7 @@ export function MapView(props: Props) {
     map.on("click", (e) => {
       const hits = map.queryRenderedFeatures(e.point, { layers: ["areas-fill"] });
       const blocks =
-        handlers.current.mode === "blocks" && map.getLayer("blocks-fill")
+        handlers.current.mode !== "residents" && map.getLayer("blocks-fill")
           ? map.queryRenderedFeatures(e.point, { layers: ["blocks-fill"] })
           : [];
       // A point can lie in several overlapping areas: report all, once each.
@@ -373,9 +378,10 @@ export function MapView(props: Props) {
     setBuildingEmphasis(map, props.mode);
     for (const id of ["blocks-fill", "blocks-selected"])
       map.setLayoutProperty(id, "visibility", blockVisibility(props.mode));
-    if (props.mode === "blocks" && map.getZoom() < BLOCK_MIN_ZOOM)
+    map.setPaintProperty("blocks-fill", "fill-color", blockColor(props.mode, props.blockClasses));
+    if (props.mode !== "residents" && map.getZoom() < BLOCK_MIN_ZOOM)
       map.easeTo({ zoom: BLOCK_MIN_ZOOM, duration: 600 });
-  }, [loaded, props.mode]);
+  }, [loaded, props.mode, props.blockClasses]);
 
   // New area data (threshold or area type changed): swap it in place.
   useEffect(() => {
@@ -421,7 +427,7 @@ export function MapView(props: Props) {
     );
   }, [props.focus]);
 
-  const needZoom = props.mode === "blocks" && loaded && zoom < BLOCK_MIN_ZOOM - 0.01;
+  const needZoom = props.mode !== "residents" && loaded && zoom < BLOCK_MIN_ZOOM - 0.01;
   return (
     <div className="map-wrap">
       <div ref={container} className="map" data-testid="map" data-loaded={loaded} />

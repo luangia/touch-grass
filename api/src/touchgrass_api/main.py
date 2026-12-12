@@ -16,7 +16,7 @@ from fastapi.responses import JSONResponse
 
 from touchgrass_api.db import EXPECTED_SCHEMA_VERSION, make_pool, require_schema, schema_version
 from touchgrass_api.models import Health
-from touchgrass_api.routers import areas, layers, regions
+from touchgrass_api.routers import areas, benchmarks, layers, regions
 from touchgrass_api.settings import Settings, load_settings
 
 
@@ -55,6 +55,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(regions.router)
     app.include_router(areas.router)
     app.include_router(layers.router)
+    app.include_router(benchmarks.router)
 
     @app.get("/health", response_model=Health, tags=["health"])
     def health(request: Request) -> Health | JSONResponse:

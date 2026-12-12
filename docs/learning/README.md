@@ -15,7 +15,7 @@ Detailed, stage-by-stage technical lessons.
 | 9 | [Interactive map](stage-09-interactive-map.md) — WebGL maps, sources vs layers, data-driven styling, feature state, classification and colorblind-safe color, React + an imperative map, typed API client, URL state, accessibility | Complete |
 | 10 | [Comparison, underserved view, methodology](stage-10-comparison-and-polish.md) — question-first views, honest rankings, straight line vs network, demographic context without causal claims, resident-based disparity with MOE, small SVG charts, licences as data | Complete |
 | 11 | [Testing hardening, deployment & portfolio](stage-11-hardening-deployment.md) — CI with service containers, stateful vs static deployment, free-tier cold starts, connection poolers, two tiers of reproducibility, SPAs on static hosts, read-only API safeguards, browser smoke tests | Complete (deployed) |
-| 12 | [Comparison with ParkServe](stage-12-parkserve-comparison.md) — service-area polygons vs per-origin distance, access-point rules, population surfaces, decomposing a difference between models, agreement and κ, bbox reads of a national geodatabase, licence scope as code | Prepared (2026-12-11) |
+| 12 | [Comparison with ParkServe](stage-12-parkserve-comparison.md) — service-area polygons vs per-origin distance, access-point rules, population surfaces, decomposing a difference between models, agreement and κ, bbox reads of a national geodatabase, licence scope as code | Implemented and reviewed (2026-12-11); CI pending push |
 
 ## Deep dives
 

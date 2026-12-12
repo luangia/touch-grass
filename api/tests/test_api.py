@@ -247,6 +247,7 @@ def test_openapi_documents_every_endpoint(client: TestClient) -> None:
         "/api/v1/regions/{region_id}/rankings",
         "/api/v1/regions/{region_id}/parks",
         "/api/v1/regions/{region_id}/tiles/blocks/{z}/{x}/{y}.pbf",
+        "/api/v1/regions/{region_id}/benchmarks/parkserve",
     }
 
 
@@ -285,6 +286,47 @@ def test_block_tiles_carry_straight_line_distance(client: TestClient, seeded: Se
     layer = mapbox_vector_tile.decode(client.get(url(f"/tiles/blocks/12/{x}/{y}.pbf")).content)
     props = [f["properties"] for f in layer["blocks"]["features"]]
     assert all(p["straight_m"] <= p["network_m"] + 30 for p in props)  # D-021 slack
+
+
+# ------------------------------------------------------------ Stage 12: ParkServe (D-027)
+
+
+def _has_coordinates(value: object) -> bool:
+    """True if any nested key looks like geometry (GeoJSON or a bbox)."""
+    if isinstance(value, dict):
+        return any(
+            k in {"geometry", "coordinates", "bbox", "geom"} or _has_coordinates(v)
+            for k, v in value.items()
+        )
+    if isinstance(value, list):
+        return any(_has_coordinates(v) for v in value)
+    return False
+
+
+def test_parkserve_comparison_is_figures_only(client: TestClient, seeded: Seeded) -> None:
+    r = client.get(url("/benchmarks/parkserve"))
+    assert r.status_code == 200
+    body = r.json()
+    assert body["run_id"] == seeded.run_id and body["current"] is True
+    assert body["parkserve_share"] == 0.9  # the synthetic place row: 90 of 100
+    assert [s["id"] for s in body["staircase"]] == ["E0", "E1", "E2", "E3", "E4", "E5"]
+    d = body["decomposition"]
+    assert sum(d["shapley"].values()) == pytest.approx(d["total"], abs=1e-4)
+    assert body["attribution"] == "Synthetic"
+    # Consent (D-016 amendment 1): statistics and maps of OUR blocks, never TPL's shapes.
+    assert not _has_coordinates(body)
+    assert r.headers["etag"]
+
+
+def test_parkserve_comparison_404_without_one(client: TestClient) -> None:
+    assert client.get("/api/v1/regions/nowhere-zz/benchmarks/parkserve").status_code == 404
+
+
+def test_block_tiles_carry_parkserve_agreement(client: TestClient) -> None:
+    x, y = tile_of(-123.005, 45.005, 12)
+    layer = mapbox_vector_tile.decode(client.get(url(f"/tiles/blocks/12/{x}/{y}.pbf")).content)
+    values = {f["properties"]["parkserve_agreement"] for f in layer["blocks"]["features"]}
+    assert values <= {"both", "touchgrass_only", "parkserve_only", "neither"} and values
 
 
 # ------------------------------------------------------------ Stage 11: production settings

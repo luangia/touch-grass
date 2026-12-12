@@ -299,11 +299,11 @@ Each stage: objective, functional requirements, concepts, dependencies, tasks, d
 
 ### Stage 12 — Comparison with ParkServe (added 2026-12-11)
 
-> **Prepared 2026-12-11, awaiting approval.** [Lesson](learning/stage-12-parkserve-comparison.md); decisions to approve in its §12 (become D-027). Consent: D-016 amendment 1.
+> **Implemented and reviewed 2026-12-11.** All acceptance criteria pass locally; CI is confirmed after push. [Lesson](learning/stage-12-parkserve-comparison.md) (results in §16); decisions D-027. Consent: D-016 amendment 1.
 
 **Objective.** Compare TouchGrass (85.0% within a 10-minute walk) with TPL's ParkServe (89.5%, 2026 ParkScore), and explain the gap.
 
-**Functional requirements:** a checksummed manual ParkServe source; a decomposition E0→E5 (park inventory, access-point rule, distance, network and service areas, population) that sums exactly to the gap, in forward and reverse order; block and neighborhood agreement with Cohen's κ; park-inventory precision and recall; an About-page comparison with attribution; optionally a block agreement map view.
+**Functional requirements:** a checksummed manual ParkServe source; a decomposition E0→E5 (park inventory, access-point rule, distance, network and service areas, population) that sums exactly to the gap, with Shapley values over every order (D-027); block and neighborhood agreement with Cohen's κ; park-inventory precision and recall; an About-page comparison with attribution; optionally a block agreement map view.
 
 **Concepts:** service-area polygons vs per-origin distances; access-point rules; population surfaces (block counts, block points, areal weighting); decomposing a difference between models (telescoping, order dependence, Shapley); agreement statistics; reading a national geodatabase with a bbox filter; licence scope as engineering rules.
 

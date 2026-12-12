@@ -1,6 +1,12 @@
 /** Synthetic API responses (no real places: see tests/guard.test.ts). */
 
-import type { AreaMetrics, Methodology, RegionDetail, RegionSummary } from "../src/api/client";
+import type {
+  AreaMetrics,
+  Methodology,
+  ParkServeComparison,
+  RegionDetail,
+  RegionSummary,
+} from "../src/api/client";
 import type { AreaCollection, AreaFeature } from "../src/api/geojson";
 
 export const SUMMARY: RegionSummary = {
@@ -175,4 +181,74 @@ export const METHODOLOGY: Methodology = {
   caveats: [
     { id: "walk_network", title: "Distances are walking routes.", text: "On mapped paths." },
   ],
+};
+
+/** A synthetic ParkServe comparison (Stage 12): invented figures, no real ParkServe data. */
+export const PARKSERVE: ParkServeComparison = {
+  region_id: "testville-zz",
+  run_id: "abc123",
+  current: true,
+  generated_at: "2026-01-01T00:00:00Z",
+  attribution: "Synthetic benchmark",
+  citation: "Synthetic citation",
+  license: "test",
+  published: { share: 0.9, source: "Synthetic Index", url: "https://example.org" },
+  touchgrass_share: 0.8,
+  parkserve_share: 0.9,
+  staircase: [
+    { id: "E0", label: "TouchGrass", share: 0.8 },
+    { id: "E1", label: "+ ParkServe parks", share: 0.83, delta: 0.03 },
+    { id: "E2", label: "+ 200 ft access rule", share: 0.88, delta: 0.05 },
+    { id: "E3", label: "+ half mile", share: 0.89, delta: 0.01 },
+    { id: "E4", label: "ParkServe service areas", share: 0.87, delta: -0.02 },
+    { id: "E5", label: "ParkServe", share: 0.9, delta: 0.03 },
+  ],
+  decomposition: {
+    start: 0.8,
+    end: 0.89,
+    total: 0.09,
+    shapley: { parks: 0.03, access: 0.05, distance: 0.01 },
+    spread: {
+      parks: { min: 0.02, max: 0.04 },
+      access: { min: 0.04, max: 0.06 },
+      distance: { min: 0.0, max: 0.02 },
+    },
+  },
+  agreement: {
+    population: { both: 700, ours_only: 100, theirs_only: 200, neither: 0 },
+    agreement: 0.7,
+    kappa: 0.45,
+  },
+  areas: [
+    {
+      area_id: "neighborhood:a",
+      area_type: "neighborhood",
+      name: "NORTH END",
+      population: 1200,
+      touchgrass: 0.5,
+      parkserve: 0.9,
+      touchgrass_only: 0,
+      parkserve_only: 480,
+    },
+    {
+      area_id: "neighborhood:b",
+      area_type: "neighborhood",
+      name: "South End",
+      population: 800,
+      touchgrass: 0.95,
+      parkserve: 0.9,
+      touchgrass_only: 40,
+      parkserve_only: 0,
+    },
+  ],
+  inventory: {
+    precision: 0.9,
+    recall: 0.85,
+    largest_differences: [
+      { direction: "parkserve_only", area_ha: 30, name: "Links Course" },
+      { direction: "parkserve_only", area_ha: 20, name: "Links Course" },
+      { direction: "touchgrass_only", area_ha: 25, name: "Wet Meadow" },
+      { direction: "touchgrass_only", area_ha: 2, name: null },
+    ],
+  },
 };

@@ -301,7 +301,11 @@ describe("App", () => {
       "fetch",
       vi.fn(async (url: string) => {
         const path = new URL(url).pathname + new URL(url).search;
-        const hit = Object.entries(routes).find(([k]) => path.startsWith(k));
+        // Benchmarks are optional: unstubbed, they 404 like a region without one.
+        const hit = Object.entries(routes).find(
+          ([k]) =>
+            path.startsWith(k) && (k.includes("/benchmarks/") || !path.includes("/benchmarks/")),
+        );
         if (!hit)
           return new Response(JSON.stringify({ detail: `no stub for ${path}` }), { status: 404 });
         return new Response(JSON.stringify(hit[1]), { status: 200 });

@@ -69,6 +69,7 @@ The same four smoke paths as CI, against the real site and the real basemap.
 
 - **Code:** merge to `main`. CI runs; Pages rebuilds; Render redeploys once the checks pass.
 - **Data** (a new analysis run): rerun the pipeline locally, read its report, then `touchgrass load portland-or` with the owner URL. Responses are cached by run (the ETag changes with the run id), so browsers fetch the new data straight away.
+- **Stage 12 (ParkServe comparison):** schema 10. On Neon: `touchgrass db migrate`, then `touchgrass load portland-or` from a laptop that has run `touchgrass benchmark parkserve portland-or` (the comparison lives only in local `data/`). Then deploy the API, which expects schema 10. Without the benchmark the region loads as before, and the map and About page simply don't show the comparison.
 - **Schema change:** run `touchgrass db migrate` on Neon **before** deploying an API that expects the new version. The API refuses a schema it wasn't written for (`/health` returns 503), so a mismatch is loud and immediate rather than a wrong answer.
 
 ## Rolling back

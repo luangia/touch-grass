@@ -172,6 +172,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/regions/{region_id}/benchmarks/parkserve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Parkserve
+         * @description How our share compares with the Trust for Public Land's ParkServe®, and why.
+         */
+        get: operations["parkserve_api_v1_regions__region_id__benchmarks_parkserve_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -196,6 +216,50 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Agreement */
+        Agreement: {
+            population: components["schemas"]["AgreementCells"];
+            /**
+             * Agreement
+             * @description Share of residents both methods classify alike
+             */
+            agreement: number;
+            /**
+             * Kappa
+             * @description Cohen's kappa: agreement beyond chance
+             */
+            kappa: number;
+        };
+        /** AgreementCells */
+        AgreementCells: {
+            /** Both */
+            both: number;
+            /** Ours Only */
+            ours_only: number;
+            /** Theirs Only */
+            theirs_only: number;
+            /** Neither */
+            neither: number;
+        };
+        /** AreaAgreement */
+        AreaAgreement: {
+            /** Area Id */
+            area_id: string;
+            /** Area Type */
+            area_type: string;
+            /** Name */
+            name: string;
+            /** Population */
+            population: number;
+            /** Touchgrass */
+            touchgrass: number;
+            /** Parkserve */
+            parkserve: number;
+            /** Touchgrass Only */
+            touchgrass_only: number;
+            /** Parkserve Only */
+            parkserve_only: number;
+        };
         /** AreaMetrics */
         AreaMetrics: {
             /** Area Id */
@@ -272,6 +336,17 @@ export interface components {
             /** North */
             north: number;
         };
+        /** BenchmarkStep */
+        BenchmarkStep: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Share */
+            share: number;
+            /** Delta */
+            delta?: number | null;
+        };
         /** Caveat */
         Caveat: {
             /** Id */
@@ -325,6 +400,29 @@ export interface components {
             /** Acs Vintage */
             acs_vintage: string;
         };
+        /** Decomposition */
+        Decomposition: {
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Total */
+            total: number;
+            /**
+             * Shapley
+             * @description Average step over every order of the knobs
+             */
+            shapley: {
+                [key: string]: number;
+            };
+            /**
+             * Spread
+             * @description Smallest and largest step over the orders
+             */
+            spread: {
+                [key: string]: components["schemas"]["KnobRange"];
+            };
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -343,6 +441,28 @@ export interface components {
             schema_version: number | null;
             /** Expected Schema Version */
             expected_schema_version: number;
+        };
+        /** Inventory */
+        Inventory: {
+            /**
+             * Precision
+             * @description Share of our park area that ParkServe also maps
+             */
+            precision: number;
+            /**
+             * Recall
+             * @description Share of ParkServe's park area that we also map
+             */
+            recall: number;
+            /** Largest Differences */
+            largest_differences: components["schemas"]["ParkDifference"][];
+        };
+        /** KnobRange */
+        KnobRange: {
+            /** Min */
+            min: number;
+            /** Max */
+            max: number;
         };
         /** Methodology */
         Methodology: {
@@ -382,6 +502,65 @@ export interface components {
          * @enum {string}
          */
         Order: "asc" | "desc";
+        /** ParkDifference */
+        ParkDifference: {
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "parkserve_only" | "touchgrass_only";
+            /** Area Ha */
+            area_ha: number;
+            /** Name */
+            name: string | null;
+        };
+        /**
+         * ParkServeComparison
+         * @description Derived statistics only: no ParkServe geometry is ever served (D-016 amendment 1).
+         */
+        ParkServeComparison: {
+            /** Region Id */
+            region_id: string;
+            /**
+             * Run Id
+             * @description The TouchGrass analysis run it was computed against
+             */
+            run_id: string;
+            /**
+             * Current
+             * @description Whether that run is the latest one
+             */
+            current: boolean;
+            /** Generated At */
+            generated_at: string;
+            /** Attribution */
+            attribution: string;
+            /** Citation */
+            citation: string;
+            /** License */
+            license: string;
+            published: components["schemas"]["PublishedFigure"];
+            /** Touchgrass Share */
+            touchgrass_share: number;
+            /** Parkserve Share */
+            parkserve_share: number;
+            /** Staircase */
+            staircase: components["schemas"]["BenchmarkStep"][];
+            decomposition: components["schemas"]["Decomposition"];
+            agreement: components["schemas"]["Agreement"];
+            /** Areas */
+            areas: components["schemas"]["AreaAgreement"][];
+            inventory: components["schemas"]["Inventory"];
+        };
+        /** PublishedFigure */
+        PublishedFigure: {
+            /** Share */
+            share: number;
+            /** Source */
+            source: string;
+            /** Url */
+            url: string;
+        };
         /**
          * RankMetric
          * @enum {string}
@@ -874,6 +1053,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    parkserve_api_v1_regions__region_id__benchmarks_parkserve_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                region_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParkServeComparison"];
+                };
             };
             /** @description Validation Error */
             422: {

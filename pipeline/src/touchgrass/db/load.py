@@ -41,6 +41,7 @@ from touchgrass.pipeline.analyze import (
     list_runs,
     run_freshness_problems,
 )
+from touchgrass.pipeline.benchmark import load_outputs as load_benchmark_outputs
 from touchgrass.pipeline.metrics import METRICS_FILES, has_metrics, metrics_freshness_problems
 from touchgrass.pipeline.network import load_network_outputs, network_freshness_problems
 from touchgrass.pipeline.process import load_outputs, load_stats
@@ -70,6 +71,8 @@ DATA_TABLES = (
     "area_thresholds",
     "area_context",
     "block_park_reach",
+    "benchmarks",
+    "block_benchmark_flags",
 )
 _ACS_COLUMN = re.compile(r"^(b\d{5}[a-i]?)_([em])(\d{3})$")
 
@@ -835,6 +838,49 @@ def _load_block_park_reach(cur: Cursor, region_id: str, run_dirs: list[Path]) ->
     )
 
 
+def _load_benchmark(cur: Cursor, region_id: str, name: str, summary: dict[str, Any]) -> int:
+    """One external comparison: its summary and per-block flags (no external geometry)."""
+    cur.execute(
+        f"""INSERT INTO {SCHEMA}.benchmarks
+              (region_id, benchmark, run_id, generated_at, attribution, summary)
+            VALUES (%s, %s, %s, %s, %s, %s::jsonb)""",
+        (
+            region_id,
+            name,
+            summary["inputs"]["touchgrass_run_id"],
+            summary["generated_at"],
+            summary["benchmark"]["attribution"],
+            _json(summary),
+        ),
+    )
+    return 1
+
+
+def _load_benchmark_flags(cur: Cursor, region_id: str, name: str, flags: pd.DataFrame) -> int:
+    _copy_stage(
+        cur,
+        "stage_block_benchmark_flags",
+        [("geoid20", "text"), ("ours_within", "bool"), ("theirs_within", "bool")],
+        zip(
+            _text(flags["geoid20"]),
+            _bool(flags["touchgrass_within"]),
+            _bool(flags["parkserve_within"]),
+            strict=True,
+        ),
+    )
+    return _insert(
+        cur,
+        f"""INSERT INTO {SCHEMA}.block_benchmark_flags
+              (region_id, benchmark, geoid20, ours_within, theirs_within)
+            SELECT %(region)s, %(name)s, geoid20, ours_within, theirs_within
+            FROM stage_block_benchmark_flags""",
+        region_id,
+        len(flags),
+        "block_benchmark_flags",
+        name=name,
+    )
+
+
 # ------------------------------------------------------------------------- top level
 
 
@@ -897,6 +943,14 @@ def load_region(
                 "run `touchgrass metrics`"
             )
     acs_vintage = f"{cfg.census.acs.year - 4}-{cfg.census.acs.year}"
+    # Optional (Stage 12): only if the benchmark was run here, against a run being loaded.
+    parkserve = None
+    if cfg.benchmarks is not None and cfg.benchmarks.parkserve is not None:
+        parkserve = load_benchmark_outputs(paths.processed)
+        loaded_runs = {d.name for d in run_dirs}
+        if parkserve is not None and parkserve[0]["inputs"]["touchgrass_run_id"] not in loaded_runs:
+            say("parkserve benchmark skipped: its analysis run is not on disk")
+            parkserve = None
 
     result = LoadResult(cfg.region_id)
     region = cfg.region_id
@@ -958,6 +1012,13 @@ def load_region(
             step("area_thresholds", lambda: _load_area_thresholds(cur, region, metric_dirs))
             step("area_context", lambda: _load_area_context(cur, region, metric_dirs))
             step("block_park_reach", lambda: _load_block_park_reach(cur, region, metric_dirs))
+        if parkserve is not None:
+            summary, flags = parkserve
+            step("benchmarks", lambda: _load_benchmark(cur, region, "parkserve", summary))
+            step(
+                "block_benchmark_flags",
+                lambda: _load_benchmark_flags(cur, region, "parkserve", flags),
+            )
     result.seconds["transaction"] = time.perf_counter() - started
     say(f"committed in {result.seconds['transaction']:.2f} s")
 

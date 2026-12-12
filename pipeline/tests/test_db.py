@@ -395,6 +395,29 @@ def test_load_includes_analysis_runs(db: Conn, tmp_path: Path) -> None:
     assert n == (2,) and first.run_id != second.run_id
 
 
+def test_load_includes_benchmark_flags_but_no_external_geometry(db: Conn, tmp_path: Path) -> None:
+    from touchgrass.pipeline.benchmark import run_benchmark
+
+    from .test_benchmark import benchmarked_region
+
+    cfg, paths, analysis = benchmarked_region(tmp_path)
+    # Not run yet: the region loads without it.
+    assert "benchmarks" not in dbload.load_region(db, cfg, paths).rows
+    run_benchmark(cfg, paths, tmp_path)
+    loaded = dbload.load_region(db, cfg, paths)
+    assert loaded.rows["benchmarks"] == 1 and loaded.rows["block_benchmark_flags"] == 3
+    row = db.execute(
+        "SELECT run_id, attribution, summary->'place'->>'share' FROM touchgrass.benchmarks"
+    ).fetchone()
+    assert row == (analysis.run_id, "Synthetic", "0.9")
+    # Neither table has a geometry column: ParkServe shapes never enter the database.
+    geom = db.execute(
+        """SELECT count(*) FROM information_schema.columns WHERE table_schema = 'touchgrass'
+           AND table_name IN ('benchmarks', 'block_benchmark_flags') AND udt_name = 'geometry'"""
+    ).fetchone()
+    assert geom == (0,)
+
+
 def _metrics_region(tmp_path: Path) -> tuple[RegionConfig, Any]:
     from touchgrass.pipeline.analyze import run_analysis
     from touchgrass.pipeline.metrics import run_metrics

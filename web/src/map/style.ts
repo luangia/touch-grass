@@ -139,6 +139,42 @@ export function blockLegend(classes: BlockClass[]): LegendItem[] {
   ];
 }
 
+/**
+ * ParkServe agreement per block (Stage 12, D-027 Q2). Agreement is pale; the two kinds of
+ * disagreement get the strong ends of PuOr (colorblind-safe), so they are what you see.
+ */
+export type Agreement = "both" | "touchgrass_only" | "parkserve_only" | "neither";
+export const AGREEMENT_COLORS: Record<Agreement, string> = {
+  both: "#c6dbef",
+  neither: "#d9d9d9",
+  touchgrass_only: "#5e3c99",
+  parkserve_only: "#e66101",
+};
+const AGREEMENT_LABELS: Record<Agreement, string> = {
+  touchgrass_only: "Only TouchGrass: within our walk, outside ParkServe's half mile",
+  parkserve_only: "Only ParkServe: inside its half mile, beyond our walk",
+  both: "Both: near a park",
+  neither: "Neither: farther than both lines",
+};
+
+export function agreementColorExpression(): ExpressionSpecification {
+  const cases: string[] = [];
+  for (const [k, c] of Object.entries(AGREEMENT_COLORS)) cases.push(k, c);
+  return [
+    "match",
+    ["coalesce", ["get", "parkserve_agreement"], ""],
+    ...cases,
+    NO_DATA_COLOR,
+  ] as unknown as ExpressionSpecification;
+}
+
+export function agreementLegend(): LegendItem[] {
+  return (Object.keys(AGREEMENT_LABELS) as Agreement[]).map((k) => ({
+    color: AGREEMENT_COLORS[k],
+    label: AGREEMENT_LABELS[k],
+  }));
+}
+
 /** fill-color for areas: share within the chosen threshold, fixed breaks; null → no data. */
 export function shareColorExpression(): ExpressionSpecification {
   const stops: (number | string)[] = [];

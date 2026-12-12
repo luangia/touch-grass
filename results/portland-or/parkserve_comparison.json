@@ -1,0 +1,1337 @@
+{
+  "region_id": "portland-or",
+  "generated_at": "2026-12-12T06:25:41+00:00",
+  "benchmark": {
+    "name": "ParkServe",
+    "attribution": "Trust for Public Land, ParkServe\u00ae",
+    "citation": "Trust for Public Land. (2026). ParkServe [Database]. Land and People Lab. tpl.org/parkserve",
+    "license": "Written consent from the Trust for Public Land (D-016 amendment 1)",
+    "published": {
+      "share": 0.895,
+      "source": "2026 ParkScore\u00ae index",
+      "url": "https://parkserve.tpl.org/downloads/pdfs/Portland_OR.pdf"
+    }
+  },
+  "inputs": {
+    "parkserve_file": {
+      "name": "ParkServe_gdb_05152026.zip",
+      "sha256": "4b00353dea3a392a770c4e484f22db6b9c98d65f49c61f65abca163b898ace0b"
+    },
+    "touchgrass_run_id": "7c1fc6efaf00effa",
+    "network_edges": "25599df05049056dfb3be4de1f88098b0dd5e485ee1dc26374373a2a8bebf11c",
+    "block_origins": "cf97084a2f15ec193f1ee3b029612089c62bc51c3a25e2c977f5b6fbdb8210c7",
+    "park_access_points": "b14cbc5c1cb830802ee9677cdfd61b05aaede4541832c8de92214097e12809b9",
+    "parks": "e00bb3018cda683d9efbd43274fa4811c7c55a161d529f15655c17b62cea208e"
+  },
+  "code": {
+    "commit": "5af59be5acbe91a46c51e9d5c1cbc2eafe4d8920",
+    "dirty": true,
+    "diff_sha256": "b5a72f023337ff5f384363fc9741c39aa4a699de9835889640d1f22577a125ff"
+  },
+  "params": {
+    "touchgrass_m": 800.0,
+    "parkserve_m": 804.672,
+    "access_buffer_m": 60.96,
+    "knobs": [
+      "parks",
+      "access",
+      "distance"
+    ]
+  },
+  "place": {
+    "geoid": "4159000",
+    "name": "Portland city",
+    "population": 661572,
+    "served": 592141.0,
+    "parks_read_in_bbox": 859,
+    "open_parks_in_buffer": 509,
+    "service_areas": 503,
+    "share": 0.89505
+  },
+  "staircase": [
+    {
+      "id": "E0",
+      "label": "TouchGrass",
+      "share": 0.85019
+    },
+    {
+      "id": "E1",
+      "label": "+ ParkServe parks",
+      "share": 0.87328,
+      "delta": 0.02309
+    },
+    {
+      "id": "E2",
+      "label": "+ 200 ft access rule",
+      "share": 0.91013,
+      "delta": 0.03685
+    },
+    {
+      "id": "E3",
+      "label": "+ half mile (805 m)",
+      "share": 0.91257,
+      "delta": 0.00244
+    },
+    {
+      "id": "E4",
+      "label": "ParkServe service areas, our 2020 populations",
+      "share": 0.89446,
+      "delta": -0.01811
+    },
+    {
+      "id": "E5",
+      "label": "ParkServe (its own population and place boundary)",
+      "share": 0.89505,
+      "delta": 0.00059
+    }
+  ],
+  "decomposition": {
+    "start": 0.85019,
+    "end": 0.91257,
+    "total": 0.06238,
+    "shapley": {
+      "parks": 0.02102,
+      "access": 0.03787,
+      "distance": 0.0035
+    },
+    "spread": {
+      "parks": {
+        "min": 0.01881,
+        "max": 0.02309
+      },
+      "access": {
+        "min": 0.03519,
+        "max": 0.04113
+      },
+      "distance": {
+        "min": 0.00171,
+        "max": 0.00515
+      }
+    },
+    "orders": [
+      {
+        "order": [
+          "parks",
+          "access",
+          "distance"
+        ],
+        "steps": [
+          {
+            "knob": "parks",
+            "delta": 0.02309
+          },
+          {
+            "knob": "access",
+            "delta": 0.03685
+          },
+          {
+            "knob": "distance",
+            "delta": 0.00244
+          }
+        ]
+      },
+      {
+        "order": [
+          "parks",
+          "distance",
+          "access"
+        ],
+        "steps": [
+          {
+            "knob": "parks",
+            "delta": 0.02309
+          },
+          {
+            "knob": "distance",
+            "delta": 0.0041
+          },
+          {
+            "knob": "access",
+            "delta": 0.03519
+          }
+        ]
+      },
+      {
+        "order": [
+          "access",
+          "parks",
+          "distance"
+        ],
+        "steps": [
+          {
+            "knob": "access",
+            "delta": 0.04113
+          },
+          {
+            "knob": "parks",
+            "delta": 0.01881
+          },
+          {
+            "knob": "distance",
+            "delta": 0.00244
+          }
+        ]
+      },
+      {
+        "order": [
+          "access",
+          "distance",
+          "parks"
+        ],
+        "steps": [
+          {
+            "knob": "access",
+            "delta": 0.04113
+          },
+          {
+            "knob": "distance",
+            "delta": 0.00171
+          },
+          {
+            "knob": "parks",
+            "delta": 0.01954
+          }
+        ]
+      },
+      {
+        "order": [
+          "distance",
+          "parks",
+          "access"
+        ],
+        "steps": [
+          {
+            "knob": "distance",
+            "delta": 0.00515
+          },
+          {
+            "knob": "parks",
+            "delta": 0.02204
+          },
+          {
+            "knob": "access",
+            "delta": 0.03519
+          }
+        ]
+      },
+      {
+        "order": [
+          "distance",
+          "access",
+          "parks"
+        ],
+        "steps": [
+          {
+            "knob": "distance",
+            "delta": 0.00515
+          },
+          {
+            "knob": "access",
+            "delta": 0.03769
+          },
+          {
+            "knob": "parks",
+            "delta": 0.01954
+          }
+        ]
+      }
+    ]
+  },
+  "access_points": {
+    "touchgrass parks, touchgrass rule": 15601,
+    "touchgrass parks, 200 ft rule": 7343,
+    "parkserve parks, touchgrass rule": 16186,
+    "parkserve parks, 200 ft rule": 7684
+  },
+  "agreement": {
+    "population": {
+      "both": 533982.0,
+      "ours_only": 20768.0,
+      "theirs_only": 49656.0,
+      "neither": 48097.0
+    },
+    "blocks": {
+      "both": 8796,
+      "ours_only": 290,
+      "theirs_only": 672,
+      "neither": 614
+    },
+    "agreement": 0.89207,
+    "kappa": 0.51759
+  },
+  "areas": [
+    {
+      "area_id": "council_district:1",
+      "area_type": "council_district",
+      "name": "1",
+      "population": 159498,
+      "touchgrass": 0.72589,
+      "parkserve": 0.86534,
+      "parkserve_only": 25939,
+      "touchgrass_only": 3697
+    },
+    {
+      "area_id": "council_district:2",
+      "area_type": "council_district",
+      "name": "2",
+      "population": 160716,
+      "touchgrass": 0.88862,
+      "parkserve": 0.87614,
+      "parkserve_only": 6498,
+      "touchgrass_only": 8503
+    },
+    {
+      "area_id": "council_district:3",
+      "area_type": "council_district",
+      "name": "3",
+      "population": 167642,
+      "touchgrass": 0.85779,
+      "parkserve": 0.91493,
+      "parkserve_only": 11595,
+      "touchgrass_only": 2016
+    },
+    {
+      "area_id": "council_district:4",
+      "area_type": "council_district",
+      "name": "4",
+      "population": 164647,
+      "touchgrass": 0.92535,
+      "parkserve": 0.91971,
+      "parkserve_only": 5624,
+      "touchgrass_only": 6552
+    },
+    {
+      "area_id": "neighborhood:1",
+      "area_type": "neighborhood",
+      "name": "ALAMEDA",
+      "population": 5455,
+      "touchgrass": 0.66728,
+      "parkserve": 0.67351,
+      "parkserve_only": 131,
+      "touchgrass_only": 97
+    },
+    {
+      "area_id": "neighborhood:10",
+      "area_type": "neighborhood",
+      "name": "BRENTWOOD-DARLINGTON",
+      "population": 13442,
+      "touchgrass": 0.88744,
+      "parkserve": 0.92836,
+      "parkserve_only": 550,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:11",
+      "area_type": "neighborhood",
+      "name": "BRIDGETON",
+      "population": 928,
+      "touchgrass": 0.56034,
+      "parkserve": 1.0,
+      "parkserve_only": 408,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:12",
+      "area_type": "neighborhood",
+      "name": "BRIDLEMILE",
+      "population": 5125,
+      "touchgrass": 0.89971,
+      "parkserve": 0.92273,
+      "parkserve_only": 197,
+      "touchgrass_only": 79
+    },
+    {
+      "area_id": "neighborhood:13",
+      "area_type": "neighborhood",
+      "name": "BROOKLYN",
+      "population": 3916,
+      "touchgrass": 0.99515,
+      "parkserve": 1.0,
+      "parkserve_only": 19,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:14",
+      "area_type": "neighborhood",
+      "name": "BUCKMAN",
+      "population": 11151,
+      "touchgrass": 0.99632,
+      "parkserve": 0.99372,
+      "parkserve_only": 41,
+      "touchgrass_only": 70
+    },
+    {
+      "area_id": "neighborhood:15",
+      "area_type": "neighborhood",
+      "name": "CENTENNIAL",
+      "population": 25398,
+      "touchgrass": 0.6669,
+      "parkserve": 0.85704,
+      "parkserve_only": 5803,
+      "touchgrass_only": 974
+    },
+    {
+      "area_id": "neighborhood:16",
+      "area_type": "neighborhood",
+      "name": "NORTH TABOR",
+      "population": 5663,
+      "touchgrass": 0.54053,
+      "parkserve": 0.55518,
+      "parkserve_only": 611,
+      "touchgrass_only": 528
+    },
+    {
+      "area_id": "neighborhood:17",
+      "area_type": "neighborhood",
+      "name": "COLLINS VIEW",
+      "population": 3411,
+      "touchgrass": 0.86807,
+      "parkserve": 0.72149,
+      "parkserve_only": 108,
+      "touchgrass_only": 608
+    },
+    {
+      "area_id": "neighborhood:18",
+      "area_type": "neighborhood",
+      "name": "PORTSMOUTH",
+      "population": 10149,
+      "touchgrass": 1.0,
+      "parkserve": 1.0,
+      "parkserve_only": 0,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:19",
+      "area_type": "neighborhood",
+      "name": "CONCORDIA",
+      "population": 10242,
+      "touchgrass": 0.76372,
+      "parkserve": 0.87825,
+      "parkserve_only": 1173,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:2",
+      "area_type": "neighborhood",
+      "name": "ARBOR LODGE",
+      "population": 6946,
+      "touchgrass": 0.82191,
+      "parkserve": 0.86899,
+      "parkserve_only": 348,
+      "touchgrass_only": 21
+    },
+    {
+      "area_id": "neighborhood:20",
+      "area_type": "neighborhood",
+      "name": "SOUTH PORTLAND",
+      "population": 10782,
+      "touchgrass": 0.97208,
+      "parkserve": 0.986,
+      "parkserve_only": 272,
+      "touchgrass_only": 122
+    },
+    {
+      "area_id": "neighborhood:21",
+      "area_type": "neighborhood",
+      "name": "CRESTON-KENILWORTH",
+      "population": 9046,
+      "touchgrass": 0.92571,
+      "parkserve": 0.99094,
+      "parkserve_only": 590,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:23",
+      "area_type": "neighborhood",
+      "name": "CULLY",
+      "population": 13439,
+      "touchgrass": 0.71612,
+      "parkserve": 0.79865,
+      "parkserve_only": 1112,
+      "touchgrass_only": 3
+    },
+    {
+      "area_id": "neighborhood:24",
+      "area_type": "neighborhood",
+      "name": "PORTLAND DOWNTOWN",
+      "population": 14165,
+      "touchgrass": 1.0,
+      "parkserve": 0.99979,
+      "parkserve_only": 0,
+      "touchgrass_only": 3
+    },
+    {
+      "area_id": "neighborhood:25",
+      "area_type": "neighborhood",
+      "name": "EAST COLUMBIA",
+      "population": 2387,
+      "touchgrass": 0.68245,
+      "parkserve": 0.71219,
+      "parkserve_only": 131,
+      "touchgrass_only": 60
+    },
+    {
+      "area_id": "neighborhood:26",
+      "area_type": "neighborhood",
+      "name": "EASTMORELAND",
+      "population": 5323,
+      "touchgrass": 1.0,
+      "parkserve": 1.0,
+      "parkserve_only": 0,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:27",
+      "area_type": "neighborhood",
+      "name": "ELIOT",
+      "population": 5537,
+      "touchgrass": 0.9525,
+      "parkserve": 0.93444,
+      "parkserve_only": 148,
+      "touchgrass_only": 248
+    },
+    {
+      "area_id": "neighborhood:28",
+      "area_type": "neighborhood",
+      "name": "FAR SOUTHWEST",
+      "population": 1463,
+      "touchgrass": 0.94258,
+      "parkserve": 1.0,
+      "parkserve_only": 84,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:29",
+      "area_type": "neighborhood",
+      "name": "FOREST PARK",
+      "population": 1794,
+      "touchgrass": 0.78595,
+      "parkserve": 0.78818,
+      "parkserve_only": 345,
+      "touchgrass_only": 341
+    },
+    {
+      "area_id": "neighborhood:3",
+      "area_type": "neighborhood",
+      "name": "ARDENWALD-JOHNSON CREEK",
+      "population": 899,
+      "touchgrass": 1.0,
+      "parkserve": 1.0,
+      "parkserve_only": 0,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:30",
+      "area_type": "neighborhood",
+      "name": "FOSTER-POWELL",
+      "population": 7827,
+      "touchgrass": 0.96346,
+      "parkserve": 0.98991,
+      "parkserve_only": 252,
+      "touchgrass_only": 45
+    },
+    {
+      "area_id": "neighborhood:31",
+      "area_type": "neighborhood",
+      "name": "CATHEDRAL PARK",
+      "population": 4075,
+      "touchgrass": 1.0,
+      "parkserve": 1.0,
+      "parkserve_only": 0,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:32",
+      "area_type": "neighborhood",
+      "name": "GLENFAIR",
+      "population": 3663,
+      "touchgrass": 0.9585,
+      "parkserve": 1.0,
+      "parkserve_only": 152,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:33",
+      "area_type": "neighborhood",
+      "name": "GOOSE HOLLOW",
+      "population": 7088,
+      "touchgrass": 0.98688,
+      "parkserve": 0.99125,
+      "parkserve_only": 93,
+      "touchgrass_only": 62
+    },
+    {
+      "area_id": "neighborhood:34",
+      "area_type": "neighborhood",
+      "name": "GRANT PARK",
+      "population": 4139,
+      "touchgrass": 0.90094,
+      "parkserve": 0.99034,
+      "parkserve_only": 410,
+      "touchgrass_only": 40
+    },
+    {
+      "area_id": "neighborhood:35",
+      "area_type": "neighborhood",
+      "name": "HAYDEN ISLAND",
+      "population": 3054,
+      "touchgrass": 0.53176,
+      "parkserve": 0.13163,
+      "parkserve_only": 78,
+      "touchgrass_only": 1300
+    },
+    {
+      "area_id": "neighborhood:36",
+      "area_type": "neighborhood",
+      "name": "HAYHURST",
+      "population": 5649,
+      "touchgrass": 0.90335,
+      "parkserve": 0.98725,
+      "parkserve_only": 474,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:37",
+      "area_type": "neighborhood",
+      "name": "HAZELWOOD",
+      "population": 26700,
+      "touchgrass": 0.64689,
+      "parkserve": 0.88228,
+      "parkserve_only": 6320,
+      "touchgrass_only": 35
+    },
+    {
+      "area_id": "neighborhood:38",
+      "area_type": "neighborhood",
+      "name": "HEALY HEIGHTS",
+      "population": 183,
+      "touchgrass": 1.0,
+      "parkserve": 1.0,
+      "parkserve_only": 0,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:39",
+      "area_type": "neighborhood",
+      "name": "HILLSDALE",
+      "population": 8500,
+      "touchgrass": 0.95271,
+      "parkserve": 0.81318,
+      "parkserve_only": 212,
+      "touchgrass_only": 1398
+    },
+    {
+      "area_id": "neighborhood:4",
+      "area_type": "neighborhood",
+      "name": "ARGAY TERRACE",
+      "population": 6313,
+      "touchgrass": 0.88104,
+      "parkserve": 0.91161,
+      "parkserve_only": 288,
+      "touchgrass_only": 95
+    },
+    {
+      "area_id": "neighborhood:40",
+      "area_type": "neighborhood",
+      "name": "HILLSIDE",
+      "population": 2355,
+      "touchgrass": 1.0,
+      "parkserve": 0.96051,
+      "parkserve_only": 0,
+      "touchgrass_only": 93
+    },
+    {
+      "area_id": "neighborhood:41",
+      "area_type": "neighborhood",
+      "name": "HOLLYWOOD",
+      "population": 2260,
+      "touchgrass": 0.78097,
+      "parkserve": 0.75265,
+      "parkserve_only": 483,
+      "touchgrass_only": 547
+    },
+    {
+      "area_id": "neighborhood:42",
+      "area_type": "neighborhood",
+      "name": "HOMESTEAD",
+      "population": 2250,
+      "touchgrass": 0.90222,
+      "parkserve": 1.0,
+      "parkserve_only": 220,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:43",
+      "area_type": "neighborhood",
+      "name": "HOSFORD-ABERNETHY",
+      "population": 7740,
+      "touchgrass": 0.98798,
+      "parkserve": 0.99871,
+      "parkserve_only": 89,
+      "touchgrass_only": 6
+    },
+    {
+      "area_id": "neighborhood:44",
+      "area_type": "neighborhood",
+      "name": "HUMBOLDT",
+      "population": 5522,
+      "touchgrass": 1.0,
+      "parkserve": 0.99457,
+      "parkserve_only": 0,
+      "touchgrass_only": 30
+    },
+    {
+      "area_id": "neighborhood:45",
+      "area_type": "neighborhood",
+      "name": "IRVINGTON",
+      "population": 8852,
+      "touchgrass": 0.80999,
+      "parkserve": 0.36896,
+      "parkserve_only": 0,
+      "touchgrass_only": 3904
+    },
+    {
+      "area_id": "neighborhood:46",
+      "area_type": "neighborhood",
+      "name": "KENTON",
+      "population": 8088,
+      "touchgrass": 0.92297,
+      "parkserve": 0.9728,
+      "parkserve_only": 431,
+      "touchgrass_only": 28
+    },
+    {
+      "area_id": "neighborhood:47",
+      "area_type": "neighborhood",
+      "name": "KERNS",
+      "population": 6963,
+      "touchgrass": 1.0,
+      "parkserve": 0.99296,
+      "parkserve_only": 0,
+      "touchgrass_only": 49
+    },
+    {
+      "area_id": "neighborhood:48",
+      "area_type": "neighborhood",
+      "name": "KING",
+      "population": 6738,
+      "touchgrass": 1.0,
+      "parkserve": 1.0,
+      "parkserve_only": 0,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:49",
+      "area_type": "neighborhood",
+      "name": "LAURELHURST",
+      "population": 4878,
+      "touchgrass": 0.98052,
+      "parkserve": 0.79356,
+      "parkserve_only": 0,
+      "touchgrass_only": 912
+    },
+    {
+      "area_id": "neighborhood:5",
+      "area_type": "neighborhood",
+      "name": "ARLINGTON HEIGHTS",
+      "population": 1067,
+      "touchgrass": 1.0,
+      "parkserve": 1.0,
+      "parkserve_only": 0,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:50",
+      "area_type": "neighborhood",
+      "name": "LENTS",
+      "population": 22237,
+      "touchgrass": 0.89607,
+      "parkserve": 0.97446,
+      "parkserve_only": 1894,
+      "touchgrass_only": 151
+    },
+    {
+      "area_id": "neighborhood:51",
+      "area_type": "neighborhood",
+      "name": "LINNTON",
+      "population": 958,
+      "touchgrass": 1.0,
+      "parkserve": 0.85386,
+      "parkserve_only": 0,
+      "touchgrass_only": 140
+    },
+    {
+      "area_id": "neighborhood:52",
+      "area_type": "neighborhood",
+      "name": "LLOYD",
+      "population": 2776,
+      "touchgrass": 1.0,
+      "parkserve": 0.99532,
+      "parkserve_only": 0,
+      "touchgrass_only": 13
+    },
+    {
+      "area_id": "neighborhood:53",
+      "area_type": "neighborhood",
+      "name": "MADISON SOUTH",
+      "population": 7217,
+      "touchgrass": 0.87571,
+      "parkserve": 0.93848,
+      "parkserve_only": 453,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:54",
+      "area_type": "neighborhood",
+      "name": "MAPLEWOOD",
+      "population": 2826,
+      "touchgrass": 0.52477,
+      "parkserve": 0.74168,
+      "parkserve_only": 776,
+      "touchgrass_only": 163
+    },
+    {
+      "area_id": "neighborhood:55",
+      "area_type": "neighborhood",
+      "name": "MARKHAM",
+      "population": 2369,
+      "touchgrass": 0.88223,
+      "parkserve": 0.80751,
+      "parkserve_only": 0,
+      "touchgrass_only": 177
+    },
+    {
+      "area_id": "neighborhood:56",
+      "area_type": "neighborhood",
+      "name": "MARSHALL PARK",
+      "population": 1199,
+      "touchgrass": 0.97081,
+      "parkserve": 0.97081,
+      "parkserve_only": 0,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:57",
+      "area_type": "neighborhood",
+      "name": "MILL PARK",
+      "population": 9123,
+      "touchgrass": 0.87471,
+      "parkserve": 0.91943,
+      "parkserve_only": 941,
+      "touchgrass_only": 533
+    },
+    {
+      "area_id": "neighborhood:58",
+      "area_type": "neighborhood",
+      "name": "MONTAVILLA",
+      "population": 16809,
+      "touchgrass": 0.78172,
+      "parkserve": 0.97751,
+      "parkserve_only": 3291,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:59",
+      "area_type": "neighborhood",
+      "name": "MT. SCOTT-ARLETA",
+      "population": 8037,
+      "touchgrass": 0.97238,
+      "parkserve": 0.99029,
+      "parkserve_only": 144,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:6",
+      "area_type": "neighborhood",
+      "name": "ARNOLD CREEK",
+      "population": 3452,
+      "touchgrass": 0.50203,
+      "parkserve": 0.53389,
+      "parkserve_only": 176,
+      "touchgrass_only": 66
+    },
+    {
+      "area_id": "neighborhood:60",
+      "area_type": "neighborhood",
+      "name": "SOUTH TABOR",
+      "population": 6633,
+      "touchgrass": 0.82406,
+      "parkserve": 0.84818,
+      "parkserve_only": 286,
+      "touchgrass_only": 126
+    },
+    {
+      "area_id": "neighborhood:61",
+      "area_type": "neighborhood",
+      "name": "MULTNOMAH",
+      "population": 8268,
+      "touchgrass": 0.9873,
+      "parkserve": 1.0,
+      "parkserve_only": 105,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:62",
+      "area_type": "neighborhood",
+      "name": "NORTHWEST DISTRICT",
+      "population": 18314,
+      "touchgrass": 0.93426,
+      "parkserve": 0.99099,
+      "parkserve_only": 1075,
+      "touchgrass_only": 36
+    },
+    {
+      "area_id": "neighborhood:63",
+      "area_type": "neighborhood",
+      "name": "NORTHWEST HEIGHTS",
+      "population": 5930,
+      "touchgrass": 1.0,
+      "parkserve": 0.75008,
+      "parkserve_only": 0,
+      "touchgrass_only": 1482
+    },
+    {
+      "area_id": "neighborhood:65",
+      "area_type": "neighborhood",
+      "name": "OLD TOWN",
+      "population": 4159,
+      "touchgrass": 1.0,
+      "parkserve": 1.0,
+      "parkserve_only": 0,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:66",
+      "area_type": "neighborhood",
+      "name": "OVERLOOK",
+      "population": 7260,
+      "touchgrass": 0.97011,
+      "parkserve": 0.95069,
+      "parkserve_only": 18,
+      "touchgrass_only": 159
+    },
+    {
+      "area_id": "neighborhood:67",
+      "area_type": "neighborhood",
+      "name": "PARKROSE",
+      "population": 6250,
+      "touchgrass": 0.58432,
+      "parkserve": 0.8432,
+      "parkserve_only": 1618,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:68",
+      "area_type": "neighborhood",
+      "name": "PARKROSE HEIGHTS",
+      "population": 6223,
+      "touchgrass": 0.89346,
+      "parkserve": 0.852,
+      "parkserve_only": 0,
+      "touchgrass_only": 258
+    },
+    {
+      "area_id": "neighborhood:69",
+      "area_type": "neighborhood",
+      "name": "PEARL DISTRICT",
+      "population": 11019,
+      "touchgrass": 1.0,
+      "parkserve": 1.0,
+      "parkserve_only": 0,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:70",
+      "area_type": "neighborhood",
+      "name": "PIEDMONT",
+      "population": 7033,
+      "touchgrass": 0.94611,
+      "parkserve": 0.94085,
+      "parkserve_only": 156,
+      "touchgrass_only": 193
+    },
+    {
+      "area_id": "neighborhood:71",
+      "area_type": "neighborhood",
+      "name": "PLEASANT VALLEY",
+      "population": 13064,
+      "touchgrass": 0.88794,
+      "parkserve": 0.86566,
+      "parkserve_only": 923,
+      "touchgrass_only": 1214
+    },
+    {
+      "area_id": "neighborhood:72",
+      "area_type": "neighborhood",
+      "name": "REED",
+      "population": 4718,
+      "touchgrass": 0.99936,
+      "parkserve": 1.0,
+      "parkserve_only": 3,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:73",
+      "area_type": "neighborhood",
+      "name": "RICHMOND",
+      "population": 13513,
+      "touchgrass": 0.73322,
+      "parkserve": 0.92104,
+      "parkserve_only": 2538,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:74",
+      "area_type": "neighborhood",
+      "name": "ROSE CITY PARK",
+      "population": 9633,
+      "touchgrass": 0.6758,
+      "parkserve": 0.85674,
+      "parkserve_only": 1743,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:75",
+      "area_type": "neighborhood",
+      "name": "ROSEWAY",
+      "population": 6551,
+      "touchgrass": 0.9623,
+      "parkserve": 0.9481,
+      "parkserve_only": 133,
+      "touchgrass_only": 226
+    },
+    {
+      "area_id": "neighborhood:76",
+      "area_type": "neighborhood",
+      "name": "RUSSELL",
+      "population": 3258,
+      "touchgrass": 0.84285,
+      "parkserve": 1.0,
+      "parkserve_only": 512,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:77",
+      "area_type": "neighborhood",
+      "name": "SABIN",
+      "population": 4438,
+      "touchgrass": 1.0,
+      "parkserve": 0.97792,
+      "parkserve_only": 0,
+      "touchgrass_only": 98
+    },
+    {
+      "area_id": "neighborhood:78",
+      "area_type": "neighborhood",
+      "name": "SELLWOOD-MORELAND",
+      "population": 13940,
+      "touchgrass": 0.92446,
+      "parkserve": 0.97088,
+      "parkserve_only": 1053,
+      "touchgrass_only": 406
+    },
+    {
+      "area_id": "neighborhood:79",
+      "area_type": "neighborhood",
+      "name": "SOUTH BURLINGAME",
+      "population": 1801,
+      "touchgrass": 0.89672,
+      "parkserve": 0.81954,
+      "parkserve_only": 0,
+      "touchgrass_only": 139
+    },
+    {
+      "area_id": "neighborhood:8",
+      "area_type": "neighborhood",
+      "name": "BEAUMONT-WILSHIRE",
+      "population": 6059,
+      "touchgrass": 0.7252,
+      "parkserve": 0.81796,
+      "parkserve_only": 562,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:80",
+      "area_type": "neighborhood",
+      "name": "MT. TABOR",
+      "population": 10727,
+      "touchgrass": 0.67503,
+      "parkserve": 0.68202,
+      "parkserve_only": 129,
+      "touchgrass_only": 54
+    },
+    {
+      "area_id": "neighborhood:81",
+      "area_type": "neighborhood",
+      "name": "ST. JOHNS",
+      "population": 12898,
+      "touchgrass": 0.97147,
+      "parkserve": 0.99256,
+      "parkserve_only": 327,
+      "touchgrass_only": 55
+    },
+    {
+      "area_id": "neighborhood:82",
+      "area_type": "neighborhood",
+      "name": "SOUTHWEST HILLS",
+      "population": 7677,
+      "touchgrass": 0.76293,
+      "parkserve": 0.71148,
+      "parkserve_only": 308,
+      "touchgrass_only": 703
+    },
+    {
+      "area_id": "neighborhood:83",
+      "area_type": "neighborhood",
+      "name": "SULLIVAN'S GULCH",
+      "population": 4073,
+      "touchgrass": 0.99116,
+      "parkserve": 0.68844,
+      "parkserve_only": 36,
+      "touchgrass_only": 1269
+    },
+    {
+      "area_id": "neighborhood:84",
+      "area_type": "neighborhood",
+      "name": "SUMNER",
+      "population": 2090,
+      "touchgrass": 0.13923,
+      "parkserve": 0.82057,
+      "parkserve_only": 1424,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:85",
+      "area_type": "neighborhood",
+      "name": "SUNDERLAND",
+      "population": 698,
+      "touchgrass": 0.0,
+      "parkserve": 0.87536,
+      "parkserve_only": 611,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:86",
+      "area_type": "neighborhood",
+      "name": "SUNNYSIDE",
+      "population": 8251,
+      "touchgrass": 0.80621,
+      "parkserve": 0.83663,
+      "parkserve_only": 251,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:87",
+      "area_type": "neighborhood",
+      "name": "SYLVAN-HIGHLANDS",
+      "population": 1218,
+      "touchgrass": 0.32841,
+      "parkserve": 0.23892,
+      "parkserve_only": 0,
+      "touchgrass_only": 109
+    },
+    {
+      "area_id": "neighborhood:88",
+      "area_type": "neighborhood",
+      "name": "UNIVERSITY PARK",
+      "population": 7022,
+      "touchgrass": 1.0,
+      "parkserve": 0.91042,
+      "parkserve_only": 0,
+      "touchgrass_only": 629
+    },
+    {
+      "area_id": "neighborhood:89",
+      "area_type": "neighborhood",
+      "name": "VERNON",
+      "population": 2969,
+      "touchgrass": 1.0,
+      "parkserve": 1.0,
+      "parkserve_only": 0,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:9",
+      "area_type": "neighborhood",
+      "name": "BOISE",
+      "population": 4660,
+      "touchgrass": 1.0,
+      "parkserve": 0.98412,
+      "parkserve_only": 0,
+      "touchgrass_only": 74
+    },
+    {
+      "area_id": "neighborhood:90",
+      "area_type": "neighborhood",
+      "name": "WEST PORTLAND PARK",
+      "population": 4093,
+      "touchgrass": 0.94894,
+      "parkserve": 0.94894,
+      "parkserve_only": 0,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:91",
+      "area_type": "neighborhood",
+      "name": "WILKES",
+      "population": 9280,
+      "touchgrass": 0.66746,
+      "parkserve": 0.74224,
+      "parkserve_only": 782,
+      "touchgrass_only": 88
+    },
+    {
+      "area_id": "neighborhood:92",
+      "area_type": "neighborhood",
+      "name": "WOODLAND PARK",
+      "population": 202,
+      "touchgrass": 1.0,
+      "parkserve": 1.0,
+      "parkserve_only": 0,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:93",
+      "area_type": "neighborhood",
+      "name": "WOODLAWN",
+      "population": 5149,
+      "touchgrass": 0.98835,
+      "parkserve": 0.99806,
+      "parkserve_only": 50,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:94",
+      "area_type": "neighborhood",
+      "name": "WOODSTOCK",
+      "population": 9861,
+      "touchgrass": 0.94686,
+      "parkserve": 0.99696,
+      "parkserve_only": 494,
+      "touchgrass_only": 0
+    },
+    {
+      "area_id": "neighborhood:95",
+      "area_type": "neighborhood",
+      "name": "POWELLHURST-GILBERT",
+      "population": 32852,
+      "touchgrass": 0.63877,
+      "parkserve": 0.80577,
+      "parkserve_only": 5835,
+      "touchgrass_only": 349
+    },
+    {
+      "area_id": "neighborhood:96",
+      "area_type": "neighborhood",
+      "name": "ASHCREEK-CRESTWOOD",
+      "population": 7173,
+      "touchgrass": 0.83619,
+      "parkserve": 0.76439,
+      "parkserve_only": 231,
+      "touchgrass_only": 746
+    }
+  ],
+  "inventory": {
+    "area": {
+      "area_a_km2": 52.6705,
+      "area_b_km2": 53.2112,
+      "overlap_km2": 47.1236,
+      "precision": 0.8947,
+      "recall": 0.8856
+    },
+    "parkserve_parks_covered_by_touchgrass": {
+      "features": 252,
+      "covered": 213,
+      "share": 0.8452
+    },
+    "touchgrass_parks_covered_by_parkserve": {
+      "features": 266,
+      "covered": 220,
+      "share": 0.8271
+    },
+    "largest_differences": [
+      {
+        "direction": "parkserve_only",
+        "area_ha": 123.9644,
+        "name": "Heron Lakes Golf Course"
+      },
+      {
+        "direction": "parkserve_only",
+        "area_ha": 93.61058,
+        "name": "Glendoveer Golf Course"
+      },
+      {
+        "direction": "parkserve_only",
+        "area_ha": 32.44153,
+        "name": "Eastmoreland Golf Course"
+      },
+      {
+        "direction": "parkserve_only",
+        "area_ha": 29.15666,
+        "name": "Rose City Golf Course"
+      },
+      {
+        "direction": "parkserve_only",
+        "area_ha": 28.27388,
+        "name": "Rose City Golf Course"
+      },
+      {
+        "direction": "parkserve_only",
+        "area_ha": 27.49205,
+        "name": "Springwater Corridor Trail"
+      },
+      {
+        "direction": "parkserve_only",
+        "area_ha": 27.2008,
+        "name": "Eastmoreland Golf Course"
+      },
+      {
+        "direction": "parkserve_only",
+        "area_ha": 21.15928,
+        "name": "Colwood Property"
+      },
+      {
+        "direction": "touchgrass_only",
+        "area_ha": 155.43458,
+        "name": "Delta Park West"
+      },
+      {
+        "direction": "touchgrass_only",
+        "area_ha": 95.26037,
+        "name": "Smith and Bybee Wetlands Natural Area"
+      },
+      {
+        "direction": "touchgrass_only",
+        "area_ha": 19.28438,
+        "name": "Waud Bluff"
+      },
+      {
+        "direction": "touchgrass_only",
+        "area_ha": 13.36932,
+        "name": "Forest Heights Open Space"
+      },
+      {
+        "direction": "touchgrass_only",
+        "area_ha": 12.52886,
+        "name": "Reed Canyon"
+      },
+      {
+        "direction": "touchgrass_only",
+        "area_ha": 9.79273,
+        "name": "Willamette Cove"
+      },
+      {
+        "direction": "touchgrass_only",
+        "area_ha": 8.79711,
+        "name": "Kehoe Sanctuary"
+      },
+      {
+        "direction": "touchgrass_only",
+        "area_ha": 8.30421,
+        "name": "Smith and Bybee Wetlands Natural Area"
+      }
+    ]
+  },
+  "population": 652503,
+  "seconds": 13.7
+}
